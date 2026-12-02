@@ -5,14 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
-	"net"
-	"net/http"
-	"os"
-	"reflect"
 
 	"rn.m.vo7.io/vo7io/m/gocl/diag/logext"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
 // nolint:predeclared
@@ -27,7 +25,7 @@ func CopyMaxN(dst io.Writer, src io.Reader, max int64) (written int64, err error
 // SHA256Sum computes SHA-256 hash of content of reader r.
 // See also [osutil.FileSHA256Sum].
 func SHA256Sum(r io.Reader) ([]byte, error) {
-	fBuf := make([]byte, DefaultIOBufferSize)
+	fBuf := make([]byte, DefaultIOBufSize)
 	h := sha256.New()
 
 	for {
@@ -72,13 +70,9 @@ func CloseWithLog[T interface{ Close() error }](ctx context.Context, v T, log lo
 	}
 
 	err := v.Close()
-	if err == nil || errors.Is(err, os.ErrClosed) || errors.Is(err, net.ErrClosed) || errors.Is(err, http.ErrServerClosed) {
+	if err == nil || errs.IsClosed(err) {
 		return
 	}
 
-	log.LevelFromErr(ctx, err).
-		Msgf("error while closing instance of '%s (%s)'; err type: %T",
-			stringsext.TypeString(reflect.ValueOf(v).Type()),
-			stringsext.TypeStringFor[T](),
-			err)
+	log.LevelFromErr(ctx, err).Err(fmt.Errorf("failed to close '%s'; %w", typestring.TypeStringOfVal(v), err)).Send()
 }

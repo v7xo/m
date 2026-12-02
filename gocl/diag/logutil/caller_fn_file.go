@@ -8,14 +8,12 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 )
 
-const (
-	slashSeparator = '/'
-)
+const slashSeparator = '/'
 
 func CallerFnFile(depth int) (fnName string, fileLine string) {
 	fnName, fileLine = placeholder.Failed, placeholder.Failed
 
-	progCnt, file, line, ok := runtime.Caller(depth)
+	c, file, line, ok := runtime.Caller(depth)
 	if !ok {
 		return
 	}
@@ -23,7 +21,7 @@ func CallerFnFile(depth int) (fnName string, fileLine string) {
 	idx := strings.LastIndexByte(file, slashSeparator)
 	fileLine = file[idx+1:] + ":" + strconv.Itoa(line)
 
-	if fn := runtime.FuncForPC(progCnt); fn != nil {
+	if fn := runtime.FuncForPC(c); fn != nil {
 		fnName = fn.Name()
 
 		idx = strings.LastIndexByte(fnName, slashSeparator)

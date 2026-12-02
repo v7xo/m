@@ -27,10 +27,10 @@ type (
 		awakeDeliverySig *atomic.Pointer[chan struct{}]
 		stopDone         *atomic.Pointer[chan struct{}]
 		buf              []T
-		head             int
-		tail             int
+		read             int
+		write            int
 		cap              int
-		avail            int
+		readAvail        int
 	}
 
 	noCopy struct{}
@@ -85,13 +85,13 @@ func (s *of[T]) Report(val T) {
 		return
 	}
 
-	s.buf[s.tail] = val
-	s.tail = (s.tail + 1) % s.cap
+	s.buf[s.write] = val
+	s.write = (s.write + 1) % s.cap
 
-	if s.avail == s.cap {
-		s.head = (s.head + 1) % s.cap
+	if s.readAvail == s.cap {
+		s.read = (s.read + 1) % s.cap
 	} else {
-		s.avail++
+		s.readAvail++
 	}
 
 	s.mu.Unlock()
@@ -112,16 +112,16 @@ func (s *of[T]) consume() (T, bool) {
 		return zero, false
 	}
 
-	if s.avail == 0 {
+	if s.readAvail == 0 {
 		s.mu.Unlock()
 
 		return zero, false
 	}
 
-	s.avail--
-	val = s.buf[s.head]
-	s.buf[s.head] = zero
-	s.head = (s.head + 1) % s.cap
+	s.readAvail--
+	val = s.buf[s.read]
+	s.buf[s.read] = zero
+	s.read = (s.read + 1) % s.cap
 
 	s.mu.Unlock()
 

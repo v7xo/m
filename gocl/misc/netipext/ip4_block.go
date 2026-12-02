@@ -2,13 +2,19 @@ package netipext
 
 import (
 	"cmp"
+	"context"
 	"fmt"
+	"io"
 	"math"
 	"math/bits"
 	"net/netip"
 	"slices"
+	"sync"
 
+	"rn.m.vo7.io/vo7io/m/gocl/fmtr"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
 type IP4Block struct {
@@ -69,7 +75,143 @@ func (v IP4Block) ToPrefixes() []netip.Prefix {
 	return res
 }
 
+var (
+	_ = fmtr.DefaultReg().MustRegister[IP4BlockList](fmtr.CodeLinuxAddIPRoute, (&IP4BlockList{}).formatter(fmtr.CodeLinuxAddIPRoute))
+	_ = fmtr.DefaultReg().MustRegister[IP4BlockList](fmtr.CodeWGAllowedIP, (&IP4BlockList{}).formatter(fmtr.CodeWGAllowedIP))
+	_ = fmtr.DefaultReg().MustRegister[IP4BlockList](fmtr.CodeWGConfAllowedIP, (&IP4BlockList{}).formatter(fmtr.CodeWGConfAllowedIP))
+)
+
 type IP4BlockList []IP4Block
+
+//nolint:gocognit
+func (*IP4BlockList) formatter(c fmtr.Code) fmtr.FormatWriterFn[IP4BlockList] {
+	return func(ctx context.Context, out io.Writer, val IP4BlockList, args ...any) error {
+		invalidArgsErr := fmt.Errorf("specified arguments '%v' not valid for this formatter '%s' and format code '%s'",
+			args,
+			typestring.TypeStringFor[fmtr.FormatWriterFn[IP4BlockList]](),
+			c)
+
+		if len(val) == 0 {
+			return nil
+		}
+
+		var (
+			sep []byte
+			wFn func(val string) error
+		)
+
+		if c == fmtr.CodeWGAllowedIP {
+			if len(args) != 0 {
+				return invalidArgsErr
+			}
+
+			sep = []byte{','}
+			wFn = func(val string) error {
+				_, writeErr := out.Write([]byte(val))
+
+				return writeErr
+			}
+		} else if c == fmtr.CodeWGConfAllowedIP {
+			if len(args) != 0 {
+				return invalidArgsErr
+			}
+
+			sep = []byte{'\n'}
+			wFn = func(val string) error {
+				_, writeErr := out.Write([]byte("AllowedIP = " + val))
+
+				return writeErr
+			}
+		} else if c == fmtr.CodeLinuxAddIPRoute {
+			var kvArgs stringsext.KVDictString
+
+			if len(args) == 1 {
+				var ok bool
+
+				if kvArgs, ok = args[0].(stringsext.KVDictString); !ok {
+					return fmt.Errorf("%w; value of type '%s' expected at 0 position of args", invalidArgsErr, typestring.TypeStringForExpr(kvArgs))
+				}
+			} else if len(args) > 1 {
+				return invalidArgsErr
+			}
+
+			sep = []byte{'\n'}
+			dev := ""
+
+			if val, ok := kvArgs["dev"]; ok {
+				dev, _ = val.LastOrZero()
+			} else if val, ok := kvArgs["interface"]; ok {
+				dev, _ = val.LastOrZero()
+			} else {
+				return fmt.Errorf("unable format using '%s'; format arguments contain neither 'dev' nor 'interface'", c)
+			}
+
+			wFn = func(val string) error {
+				_, writeErr := fmt.Fprintf(out, "route add %s dev %s", val, dev)
+
+				return writeErr
+			}
+		} else {
+			return fmt.Errorf("formatter '%s' not supports format code '%s'", typestring.TypeStringFor[fmtr.FormatWriterFn[IP4BlockList]](), c)
+		}
+
+		var (
+			ch         = make(chan netip.Prefix, 1024)
+			wg         = &sync.WaitGroup{}
+			routineErr error
+		)
+
+		wg.Go(
+			func() {
+				i := 0
+
+				for {
+					select {
+					case <-ctx.Done():
+						routineErr = context.Cause(ctx)
+
+						return
+					case val, ok := <-ch:
+						if !ok {
+							return
+						}
+
+						if i > 0 {
+							if _, routineErr = out.Write(sep); routineErr != nil {
+								return
+							}
+						}
+
+						if routineErr = wFn(val.String()); routineErr != nil {
+							return
+						}
+
+						i++
+					}
+				}
+			},
+		)
+
+		var err error
+
+		for _, b := range val {
+			p := b.ToPrefixes()
+
+			for i := range p {
+				select {
+				case <-ctx.Done():
+					err = context.Cause(ctx)
+				case ch <- p[i]:
+				}
+			}
+		}
+
+		close(ch)
+		wg.Wait()
+
+		return errs.Join(err, routineErr)
+	}
+}
 
 func (v *IP4BlockList) Compact() {
 	if v == nil || len(*v) < 2 {

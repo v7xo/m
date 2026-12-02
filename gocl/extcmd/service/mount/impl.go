@@ -11,6 +11,7 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/findmnt"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
@@ -76,14 +77,14 @@ func (s *impl) Mount(ctx context.Context, params MountParams) (target string, un
 func (s *impl) Umount(ctx context.Context, params UmountParams) (err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to execute unmount command using params '%s'; %w", stringsext.Stringer(params), err)
+			err = fmt.Errorf("failed to unmount using params '%s'; %w", stringsext.Stringer(params), err)
 
 			s.Log().Err(ctx, err).Send()
 
 			return
 		}
 
-		s.Log().Trace(ctx).Msgf("unmount command executed successfully using params '%s'", params.String())
+		s.Log().Trace(ctx).Msgf("succeeded to unmount using params '%s'", params.String())
 	}()
 
 	switch paramsTyped := params.(type) {
@@ -103,15 +104,12 @@ func (s *impl) unmountUsingTargetBase(ctx context.Context, p UnmountParamsTarget
 
 	cmdArgs := []string{"--lazy", p.Target}
 
-	return osutil.Exec(
-		ctx,
-		osutil.ExecParamsNullOutput{
-			Log:               s.Log(),
-			Name:              unmountCommandName,
-			RequiresSuperUser: true,
-
-			Args: cmdArgs,
-		})
+	return execext.CmdDiscardOut{
+		Args:              cmdArgs,
+		Log:               s.Log(),
+		Name:              unmountCommandName,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
 func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDeviceBase, retMountInfo bool) (_ string, mi model.MountInfo, unmount func(context.Context) error, err error) {
@@ -168,15 +166,12 @@ func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDevic
 
 	cmdArgs = append(cmdArgs, params.Source.Path(), params.Target)
 
-	err = osutil.Exec(
-		ctx,
-		osutil.ExecParamsNullOutput{
-			Log:               s.Log(),
-			Name:              mountCommandName,
-			RequiresSuperUser: true,
-
-			Args: cmdArgs,
-		})
+	err = execext.CmdDiscardOut{
+		Args:              cmdArgs,
+		Log:               s.Log(),
+		Name:              mountCommandName,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 	if err != nil {
 		return "", model.MountInfo{}, nil, err
 	}
@@ -197,18 +192,12 @@ func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDevic
 
 	switch {
 	case params.TakeTargetOwnership:
-		err = osutil.Exec(
-			ctx,
-			osutil.ExecParamsNullOutput{
-				Log:               s.Log(),
-				Name:              "chown",
-				RequiresSuperUser: true,
-
-				Args: []string{
-					strconv.FormatInt(int64(os.Geteuid()), 10) + ":" + strconv.FormatInt(int64(os.Getegid()), 10),
-					params.Target,
-				},
-			})
+		err = execext.CmdDiscardOut{
+			Args:              []string{strconv.FormatInt(int64(os.Geteuid()), 10) + ":" + strconv.FormatInt(int64(os.Getegid()), 10), params.Target},
+			Log:               s.Log(),
+			Name:              "chown",
+			RequiresSuperUser: true,
+		}.Run(ctx)
 		if err != nil {
 			return "", model.MountInfo{}, nil, fmt.Errorf("failed to take ownership '%s'; %w", params.Target, err)
 		}

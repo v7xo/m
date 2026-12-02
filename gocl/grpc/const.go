@@ -1,7 +1,6 @@
 package grpc
 
 import (
-	"rn.m.vo7.io/vo7io/m/gocl/http/httpext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/ioext"
 )
 
@@ -9,17 +8,14 @@ const (
 	ServerConfFlenvSelfFlagPrefix = "grpc"
 	ClientConfFlenvSelfFlagPrefix = "grpc-client"
 
-	DefaultHttpGatewayEnabled         = false
-	DefaultHttpGatewayListenHost      = httpext.DefaultListenHost
-	DefaultHttpGatewayListenPort      = httpext.DefaultListenPort
-	DefaultHttpGatewayShutdownTimeout = httpext.DefaultServerShutdownTimeout
-	DefaultListenHost                 = "0.0.0.0"
-	DefaultListenPort                 = 8081
-	DefaultMaxRecvMsgSize             = ioext.DefaultApplicationBufferSize
-	DefaultNoAccessLog                = false
-	DefaultNoBodyInAccessLog          = false
-	DefaultNoMetrics                  = false
-	DefaultPreventErrDetailedMessage  = true
+	DefaultConnectToHost             = "127.0.0.1"
+	DefaultListenHost                = "0.0.0.0"
+	DefaultListenPort                = 8081
+	DefaultMaxRecvMsgSize            = ioext.DefaultBufSize
+	DefaultNoAccessLog               = false
+	DefaultNoBodyInAccessLog         = false
+	DefaultNoMetrics                 = false
+	DefaultPreventErrDetailedMessage = true
 
 	GRPCAPICallStyle = "grpc"
 	StreamCallType   = "stream"

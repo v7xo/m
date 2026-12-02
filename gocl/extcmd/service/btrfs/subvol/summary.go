@@ -14,14 +14,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
-const btrfsSubvolListParseRegexpPattern = `(ID\s+(?P<id>[0-9]+))|` +
+const subvolListParsePattern = `(ID\s+(?P<id>[0-9]+))|` +
 	`(gen\s+(?P<gen>[0-9]+))|` +
 	`(cgen\s+(?P<cgen>[0-9]+))|` +
 	`(parent\s+(?P<parent>[0-9]+))|` +
@@ -31,7 +30,7 @@ const btrfsSubvolListParseRegexpPattern = `(ID\s+(?P<id>[0-9]+))|` +
 	`(uuid\s+(?P<uuid>[0-9A-Fa-f-]{36}))|` +
 	`(path\s+(?P<path>[\pL\pN\pZ\pP\pS]+))`
 
-var btrfsSubvolListParseRegexp = regexp.MustCompile(btrfsSubvolListParseRegexpPattern)
+var subvolListParseRegexp = regexp.MustCompile(subvolListParsePattern)
 
 type Summary struct {
 	isReadOnly *bool
@@ -47,9 +46,9 @@ type Summary struct {
 	ParentID           int64
 	TopLevelID         int64
 
-	ParentUUID   uuid.UUID
-	ReceivedUUID uuid.UUID
-	UUID         uuid.UUID
+	ParentUUID   uuidext.UUID
+	ReceivedUUID uuidext.UUID
+	UUID         uuidext.UUID
 
 	hasSnapshotsDataEnriched bool
 }
@@ -82,13 +81,13 @@ func (v Summary) ResetReachPath() Summary {
 }
 
 func (v Summary) ResetUUID() Summary {
-	v.UUID = uuid.Nil
+	v.UUID = uuidext.Nil
 
 	return v
 }
 
 func (v Summary) IsCreatedAsSnapshot() bool {
-	return v.ParentUUID != uuid.Nil || v.ReceivedUUID != uuid.Nil
+	return v.ParentUUID != uuidext.Nil || v.ReceivedUUID != uuidext.Nil
 }
 
 func (v Summary) IDString() string { return strconv.FormatInt(v.ID, 10) }
@@ -149,20 +148,14 @@ func (v Summary) Snapshots() (iter.Seq2[int, Summary], error) {
 func (v Summary) writeShortString(sb *strings.Builder) {
 	sb.WriteByte('(')
 
-	sb.WriteString("ID: ")
 	sb.WriteString(strconv.FormatInt(v.ID, 10))
 
 	if v.ReachPath != "" {
-		sb.WriteString(", reach path: ")
+		sb.WriteString(", ")
 		sb.WriteString(v.ReachPath)
 	} else if v.Path != "" {
-		sb.WriteString(", path: ")
+		sb.WriteString(", ")
 		sb.WriteString(v.Path)
-	}
-
-	if len(v.snapshots) != 0 {
-		sb.WriteString(", snapshots count: ")
-		sb.WriteString(strconv.FormatInt(int64(len(v.snapshots)), 10))
 	}
 
 	sb.WriteByte(')')
@@ -220,15 +213,21 @@ func (v Summary) calcSending(receivedLookup SummaryReceivedUUIDLookup) (res Subv
 
 // nolint:nestif,gocognit,maintidx
 func (v *Summary) FromBtrfsSubvolumeShowOutputReader(r io.Reader) (err error) {
-	if v == nil {
-		return nil
-	}
-
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to map '%s' from 'btrfs subvolume show' command output; %w", typestring.TypeStringForExpr(v), err)
 		}
 	}()
+
+	if r == nil {
+		if v == nil {
+			return nil
+		}
+
+		*v = Summary{}
+
+		return nil
+	}
 
 	const (
 		cGenerationField  = "Gen at creation:"
@@ -284,10 +283,10 @@ func (v *Summary) FromBtrfsSubvolumeShowOutputReader(r io.Reader) (err error) {
 		parseErr := error(nil)
 
 		if valStr, ok := strings.CutPrefix(line, uuidField); ok {
-			if cp.UUID, parseErr = uuid.Parse(strings.TrimSpace(valStr)); parseErr != nil {
+			if cp.UUID, parseErr = uuidext.Parse(strings.TrimSpace(valStr)); parseErr != nil {
 				return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); %w", errs.ErrInvalidSyntax, uuidField, line, parseErr)
-			} else if cp.UUID == uuid.Nil {
-				return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuidField, line, uuid.Nil)
+			} else if cp.UUID == uuidext.Nil {
+				return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuidField, line, uuidext.Nil)
 			}
 
 			delete(unobservedFields, uuidField)
@@ -295,10 +294,10 @@ func (v *Summary) FromBtrfsSubvolumeShowOutputReader(r io.Reader) (err error) {
 			switch valStr = strings.TrimSpace(valStr); valStr == "-" {
 			case true:
 			default:
-				if cp.ParentUUID, parseErr = uuid.Parse(valStr); parseErr != nil {
+				if cp.ParentUUID, parseErr = uuidext.Parse(valStr); parseErr != nil {
 					return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); %w", errs.ErrInvalidSyntax, parentUUIDField, line, parseErr)
-				} else if cp.ParentUUID == uuid.Nil {
-					return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); parsed UUID can't be '%s'", errs.ErrInvalidSyntax, parentUUIDField, line, uuid.Nil)
+				} else if cp.ParentUUID == uuidext.Nil {
+					return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); parsed UUID can't be '%s'", errs.ErrInvalidSyntax, parentUUIDField, line, uuidext.Nil)
 				}
 			}
 
@@ -307,10 +306,10 @@ func (v *Summary) FromBtrfsSubvolumeShowOutputReader(r io.Reader) (err error) {
 			switch valStr = strings.TrimSpace(valStr); valStr == "-" {
 			case true:
 			default:
-				if cp.ReceivedUUID, parseErr = uuid.Parse(valStr); parseErr != nil {
+				if cp.ReceivedUUID, parseErr = uuidext.Parse(valStr); parseErr != nil {
 					return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); %w", errs.ErrInvalidSyntax, receivedUUIDField, line, parseErr)
-				} else if cp.ReceivedUUID == uuid.Nil {
-					return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); parsed UUID can't be '%s'", errs.ErrInvalidSyntax, receivedUUIDField, line, uuid.Nil)
+				} else if cp.ReceivedUUID == uuidext.Nil {
+					return fmt.Errorf("%w; unable to parse field '%s' as UUID (line '%s'); parsed UUID can't be '%s'", errs.ErrInvalidSyntax, receivedUUIDField, line, uuidext.Nil)
 				}
 			}
 
@@ -511,19 +510,25 @@ func (v SummaryList) SortByCreationGeneration(desc bool) {
 }
 
 //nolint:gocognit,maintidx
-func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error) {
-	if v == nil {
-		return
-	}
-
+func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(in io.Reader) (err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map '%s' from 'btrfs subvolume list' command output; %w", typestring.TypeStringForExpr(v), err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
 		}
 	}()
 
-	s := bufio.NewScanner(r)
-	cp := make(SummaryList, 0, 64) // nolint:mnd,revive
+	if in == nil {
+		if v == nil {
+			return nil
+		}
+
+		*v = nil
+
+		return nil
+	}
+
+	s := bufio.NewScanner(in)
+	cp := SummaryList{}
 
 	type fieldParser struct {
 		fn          func(in string, item *Summary) error
@@ -534,7 +539,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 	fieldsParsers := []fieldParser{
 		{
 			name:        "subvolume ID",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("id"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("id"),
 			fn: func(in string, item *Summary) error {
 				val, parseErr := strconv.ParseInt(in, 10, 64)
 				if parseErr != nil {
@@ -548,7 +553,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "generation",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("gen"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("gen"),
 			fn: func(in string, item *Summary) error {
 				val, parseErr := strconv.ParseInt(in, 10, 64)
 				if parseErr != nil {
@@ -564,7 +569,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "creation generation",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("cgen"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("cgen"),
 			fn: func(in string, item *Summary) error {
 				val, parseErr := strconv.ParseInt(in, 10, 64)
 				if parseErr != nil {
@@ -580,7 +585,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "parent ID",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("parent"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("parent"),
 			fn: func(in string, item *Summary) error {
 				val, parseErr := strconv.ParseInt(in, 10, 64)
 				if parseErr != nil {
@@ -594,7 +599,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "top level ID",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("top_level"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("top_level"),
 			fn: func(in string, item *Summary) error {
 				val, parseErr := strconv.ParseInt(in, 10, 64)
 				if parseErr != nil {
@@ -608,19 +613,19 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "snapshot parent UUID",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("snapshot_parent"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("snapshot_parent"),
 			fn: func(in string, item *Summary) error {
 				if in == "-" {
-					item.ParentUUID = uuid.Nil
+					item.ParentUUID = uuidext.Nil
 
 					return nil
 				}
 
-				val, parseErr := uuid.Parse(in)
+				val, parseErr := uuidext.Parse(in)
 				if parseErr != nil {
 					return fmt.Errorf("%w; failed to parse '%s' as UUID; %w", errs.ErrInvalidSyntax, in, parseErr)
-				} else if val == uuid.Nil {
-					return fmt.Errorf("%w; parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuid.Nil)
+				} else if val == uuidext.Nil {
+					return fmt.Errorf("%w; parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuidext.Nil)
 				}
 
 				item.ParentUUID = val
@@ -630,19 +635,19 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "received UUID",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("rcv_uuid"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("rcv_uuid"),
 			fn: func(in string, item *Summary) error {
 				if in == "-" {
-					item.ReceivedUUID = uuid.Nil
+					item.ReceivedUUID = uuidext.Nil
 
 					return nil
 				}
 
-				val, parseErr := uuid.Parse(in)
+				val, parseErr := uuidext.Parse(in)
 				if parseErr != nil {
 					return fmt.Errorf("%w; failed to parse '%s' as UUID; %w", errs.ErrInvalidSyntax, in, parseErr)
-				} else if val == uuid.Nil {
-					return fmt.Errorf("%w; parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuid.Nil)
+				} else if val == uuidext.Nil {
+					return fmt.Errorf("%w; parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuidext.Nil)
 				}
 
 				item.ReceivedUUID = val
@@ -652,13 +657,13 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "subvolume UUID",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("uuid"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("uuid"),
 			fn: func(in string, item *Summary) error {
-				val, parseErr := uuid.Parse(in)
+				val, parseErr := uuidext.Parse(in)
 				if parseErr != nil {
 					return fmt.Errorf("%w; failed to parse '%s' as UUID; %w", errs.ErrInvalidSyntax, in, parseErr)
-				} else if val == uuid.Nil {
-					return fmt.Errorf("%w; parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuid.Nil)
+				} else if val == uuidext.Nil {
+					return fmt.Errorf("%w; parsed UUID can't be '%s'", errs.ErrInvalidSyntax, uuidext.Nil)
 				}
 
 				item.UUID = val
@@ -668,7 +673,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 		},
 		{
 			name:        "subvolume path",
-			subexpIndex: btrfsSubvolListParseRegexp.SubexpIndex("path"),
+			subexpIndex: subvolListParseRegexp.SubexpIndex("path"),
 			fn: func(in string, item *Summary) error {
 				const maxLen = 4096
 
@@ -684,7 +689,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 	}
 
 	lineParser := func(line []byte) (item Summary, localErr error) {
-		m := btrfsSubvolListParseRegexp.FindAllStringSubmatch(string(line), -1)
+		m := subvolListParseRegexp.FindAllStringSubmatch(string(line), -1)
 
 		for i := range len(fieldsParsers) {
 			found := false
@@ -722,6 +727,7 @@ func (v *SummaryList) FromBtrfsSubvolumeListOutputReader(r io.Reader) (err error
 	}
 
 	lineCounter := 0
+
 	for s.Scan() {
 		lineCounter++
 
@@ -784,6 +790,20 @@ func (v SummaryList) ReceivedUUIDLookup() SummaryReceivedUUIDLookup {
 	return res
 }
 
+func (v SummaryList) UUIDLookup() SummaryUUIDLookup {
+	if v == nil {
+		return nil
+	}
+
+	res := make(SummaryUUIDLookup, len(v))
+
+	for _, s := range v {
+		res[s.UUID] = append(res[s.UUID], s)
+	}
+
+	return res
+}
+
 func (v SummaryList) SendList(received SummaryList) (SubvolSendList, error) {
 	if v == nil {
 		return nil, nil
@@ -806,4 +826,7 @@ func (v SummaryList) SendList(received SummaryList) (SubvolSendList, error) {
 	return res, nil
 }
 
-type SummaryReceivedUUIDLookup map[uuid.UUID]SummaryList
+type (
+	SummaryReceivedUUIDLookup map[uuidext.UUID]SummaryList
+	SummaryUUIDLookup         map[uuidext.UUID]SummaryList
+)

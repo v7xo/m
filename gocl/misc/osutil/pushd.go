@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 )
 
-func Pushd(wd string) (popd func() error, err error) {
+func Pushd(wd string) (func() error, error) {
 	prevDir, err := os.Getwd()
 	if err != nil {
-		err = fmt.Errorf("failed to get current working directory; err: %w", err)
-
-		return
+		return nil, fmt.Errorf("failed to get current working directory; %w", err)
 	}
 
 	switch {
@@ -19,19 +17,13 @@ func Pushd(wd string) (popd func() error, err error) {
 		wd = prevDir
 	case !filepath.IsAbs(wd):
 		if wd, err = filepath.Abs(wd); err != nil {
-			err = fmt.Errorf("failed to make directory path '%s' absolute; err: %w", wd, err)
-
-			return
+			return nil, fmt.Errorf("failed to make path '%s' absolute; %w", wd, err)
 		}
 	}
 
 	if err = os.Chdir(wd); err != nil {
-		err = fmt.Errorf("failed to change working directory to '%s'; err: %w", wd, err)
-
-		return
+		return nil, fmt.Errorf("failed to change working directory to '%s'; %w", wd, err)
 	}
 
-	popd = func() error { return os.Chdir(prevDir) }
-
-	return
+	return func() error { return os.Chdir(prevDir) }, nil
 }

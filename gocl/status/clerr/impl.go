@@ -6,6 +6,7 @@ import (
 
 	"google.golang.org/grpc/status"
 
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder/consts"
 	clpbt "rn.m.vo7.io/vo7io/m/gocl/pbt/types"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errcode"
 	"rn.m.vo7.io/vo7io/m/gocl/status/level"
@@ -13,58 +14,121 @@ import (
 )
 
 type impl struct {
-	orig *impl
-
-	inner error
-
-	statusName opstatus.Name
-	level      level.Name
-
-	baseMsg       string
-	finalMsg      string
-	customErrCode errcode.CustomErrorCode
+	r error
+	s opstatus.Name
+	l level.Name
+	b string
+	f string
+	c errcode.CustomErrorCode
 }
 
-var _ Error = &impl{}
+var (
+	_        Error = &impl{}
+	errNoMsg error = errors.New(consts.Err)
+)
 
-func (e *impl) AsCustomErrorCode() errcode.CustomErrorCode { return e.customErrCode }
-func (e *impl) String() string                             { return e.finalMsg }
-func (e *impl) Error() string                              { return e.finalMsg }
-func (e *impl) Unwrap() error                              { return e.inner }
-func (e *impl) WithLevel(l level.Name) Error               { return e.WithStatusLevel(e.statusName, l) }
-func (e *impl) WithStatus(st opstatus.Name) Error          { return e.WithStatusLevel(st, e.level) }
-
-// Status implements [opstatus.StatusName].
-func (e *impl) StatusName() opstatus.Name { return e.statusName }
-
-// Level implements [level.AsLevel].
-func (e *impl) Level() level.Name { return e.level }
-
-//nolint:errorlint
-func (e *impl) Is(t error) bool {
-	if tStricted, ok := t.(*impl); ok && tStricted != nil {
-		return e.orig == tStricted.orig
+func (e *impl) AsCustomErrorCode() errcode.CustomErrorCode {
+	if e == nil {
+		return errcode.CustomErrorCode(consts.Nil)
 	}
 
-	return false
+	return e.c
 }
 
-func (e *impl) WithStatusLevel(s opstatus.Name, l level.Name) Error {
-	if e == nil || (e.statusName == s && e.level == l) {
+func (e *impl) String() string {
+	if e == nil {
+		return consts.Nil
+	}
+
+	return e.f
+}
+
+func (e *impl) Error() string {
+	if e == nil {
+		return consts.Nil
+	}
+
+	return e.f
+}
+
+func (e *impl) Unwrap() []error {
+	if e == nil || e.r == nil {
+		return nil
+	}
+
+	c1, ok := e.r.(interface{ Unwrap() []error })
+	if ok {
+		return c1.Unwrap()
+	}
+
+	c2, ok := e.r.(interface{ Unwrap() error })
+	if ok {
+		return []error{c2.Unwrap()}
+	}
+
+	return nil
+}
+
+func (e *impl) WithLevel(l level.Name) Error {
+	if e == nil {
 		return e
 	}
 
-	res := &impl{
-		baseMsg:    e.baseMsg,
-		inner:      e.inner,
-		level:      l,
-		orig:       e.orig,
-		statusName: s,
+	return e.WithStatusLevel(e.s, l)
+}
+
+func (e *impl) WithStatus(st opstatus.Name) Error {
+	if e == nil {
+		return e
 	}
+
+	return e.WithStatusLevel(st, e.l)
+}
+
+// Status implements [opstatus.StatusName].
+func (e *impl) StatusName() opstatus.Name {
+	if e == nil {
+		return opstatus.Name(consts.Nil)
+	}
+
+	return e.s
+}
+
+// Level implements [level.AsLevel].
+func (e *impl) Level() level.Name {
+	if e == nil {
+		return level.Name(consts.Nil)
+	}
+
+	return e.l
+}
+
+//nolint:errorlint
+func (e *impl) Is(t error) bool {
+	if e == nil {
+		return false
+	}
+
+	if tt, ok := t.(*impl); ok && tt != nil {
+		return errors.Is(e.r, tt.r)
+	}
+
+	return errors.Is(e.r, t)
+}
+
+func (e *impl) WithStatusLevel(s opstatus.Name, l level.Name) Error {
+	if e == nil || (e.s == s && e.l == l) {
+		return e
+	}
+
+	res := *e
+
+	res.s = s
+	res.l = l
 
 	res.setFinalMsg()
 
-	return res
+	return &res
 }
 
 func (e *impl) GRPCStatus() *status.Status {
@@ -72,13 +136,13 @@ func (e *impl) GRPCStatus() *status.Status {
 		return nil
 	}
 
-	stat := e.statusName.GRPCStatus()
+	stat := e.s.GRPCStatus()
 
 	if e.AsCustomErrorCode() != "" {
 		statWithDetails, err := stat.
 			WithDetails(
 				&clpbt.Error{
-					CustomCode: string(e.customErrCode),
+					CustomCode: string(e.c),
 				},
 			)
 		if err == nil {
@@ -90,28 +154,24 @@ func (e *impl) GRPCStatus() *status.Status {
 }
 
 func (e *impl) setFinalMsg() {
-	if e == nil {
-		return
-	}
-
-	if (e.statusName.IsFail() || e.statusName.IsUnspecified()) && e.level == level.Error {
-		e.finalMsg = e.baseMsg
+	if (e.s.IsFail() || e.s.IsUnspecified()) && e.l == level.Error {
+		e.f = e.b
 
 		return
 	}
 
 	switch {
-	case len(e.baseMsg) == 0:
-		if e.statusName.IsUnspecified() {
-			e.finalMsg = fmt.Sprintf("[ %s ]", e.level)
+	case len(e.b) == 0:
+		if e.s.IsUnspecified() {
+			e.f = fmt.Sprintf("[ %s ]", e.l)
 		} else {
-			e.finalMsg = fmt.Sprintf("[ %s %s ]", e.level, e.statusName)
+			e.f = fmt.Sprintf("[ %s %s ]", e.l, e.s)
 		}
 	default:
-		if e.statusName.IsUnspecified() {
-			e.finalMsg = fmt.Sprintf("[ %s ] %s", e.level, e.baseMsg)
+		if e.s.IsUnspecified() {
+			e.f = fmt.Sprintf("[ %s ] %s", e.l, e.b)
 		} else {
-			e.finalMsg = fmt.Sprintf("[ %s %s ] %s", e.level, e.statusName, e.baseMsg)
+			e.f = fmt.Sprintf("[ %s %s ] %s", e.l, e.s, e.b)
 		}
 	}
 }
@@ -129,30 +189,25 @@ func ErrStatusCustomCodef(s opstatus.Name, msg string, c errcode.CustomErrorCode
 }
 
 func ErrLevelCustomCodef(s opstatus.Name, l level.Name, msg string, c errcode.CustomErrorCode, a ...any) Error {
-	var (
-		baseMsg        string
-		stdErrf, inner error
-	)
+	var reason error
 
-	if len(msg) != 0 {
-		stdErrf = fmt.Errorf(msg, a...)
-		baseMsg = stdErrf.Error()
-		inner = errors.Unwrap(stdErrf)
+	if len(msg) == 0 {
+		reason = errNoMsg
+	} else {
+		reason = fmt.Errorf(msg, a...)
 
-		if inner != nil && s.IsUnspecified() {
-			s = TranslateStatus(inner)
+		if s.IsUnspecified() {
+			s = TranslateStatus(reason)
 		}
 	}
 
 	e := &impl{
-		baseMsg:       baseMsg,
-		inner:         inner,
-		level:         l,
-		statusName:    s,
-		customErrCode: c,
+		b: reason.Error(),
+		r: reason,
+		l: l,
+		s: s,
+		c: c,
 	}
-
-	e.orig = e
 
 	e.setFinalMsg()
 
@@ -160,124 +215,62 @@ func ErrLevelCustomCodef(s opstatus.Name, l level.Name, msg string, c errcode.Cu
 }
 
 func ErrStatusLevelf(s opstatus.Name, l level.Name, msg string, a ...any) Error {
-	var (
-		baseMsg        string
-		stdErrf, inner error
-	)
+	var reason error
 
-	if len(msg) != 0 {
-		stdErrf = fmt.Errorf(msg, a...)
-		baseMsg = stdErrf.Error()
-		inner = errors.Unwrap(stdErrf)
+	if len(msg) == 0 {
+		reason = errNoMsg
+	} else {
+		reason = fmt.Errorf(msg, a...)
 
-		if inner != nil && s.IsUnspecified() {
-			s = TranslateStatus(inner)
+		if s.IsUnspecified() {
+			s = TranslateStatus(reason)
 		}
 	}
 
 	e := &impl{
-		baseMsg:    baseMsg,
-		inner:      inner,
-		level:      l,
-		statusName: s,
+		b: reason.Error(),
+		r: reason,
+		l: l,
+		s: s,
 	}
-
-	e.orig = e
 
 	e.setFinalMsg()
 
 	return e
 }
 
-func Wrap(inner error) Error {
-	return WrapStatusLevel(opstatus.Unspecified, level.Error, inner)
+func Wrap(reason error) Error {
+	return WrapStatusLevel(opstatus.Unspecified, level.Error, reason)
 }
 
-func WrapStatus(s opstatus.Name, inner error) Error {
-	return WrapStatusLevel(s, level.Error, inner)
+func WrapStatus(s opstatus.Name, reason error) Error {
+	return WrapStatusLevel(s, level.Error, reason)
 }
 
-func WrapLevel(l level.Name, inner error) Error {
-	return WrapStatusLevel(opstatus.Unspecified, l, inner)
+func WrapLevel(l level.Name, reason error) Error {
+	return WrapStatusLevel(opstatus.Unspecified, l, reason)
 }
 
 //nolint:errorlint
-func WrapStatusLevel(s opstatus.Name, l level.Name, inner error) Error {
-	if inner == nil {
+func WrapStatusLevel(s opstatus.Name, l level.Name, reason error) Error {
+	if reason == nil {
 		return nil
 	}
 
-	if innerStricted, ok := inner.(Error); ok && innerStricted.Level() == l && innerStricted.StatusName() == s {
-		return innerStricted
-	}
-
-	baseMsg := inner.Error()
-
-	if s.IsUnspecified() {
-		s = TranslateStatus(inner)
-	}
-
-	e := &impl{
-		baseMsg:    baseMsg,
-		inner:      inner,
-		level:      l,
-		statusName: s,
-	}
-
-	e.orig = e
-
-	e.setFinalMsg()
-
-	return e
-}
-
-func Wrapf(inner error, msg string, a ...any) Error {
-	return WrapStatusLevelf(opstatus.Unspecified, level.Error, inner, msg, a...)
-}
-
-func WrapStatusf(s opstatus.Name, inner error, msg string, a ...any) Error {
-	return WrapStatusLevelf(s, level.Error, inner, msg, a...)
-}
-
-func WrapLevelf(l level.Name, inner error, msg string, a ...any) Error {
-	return WrapStatusLevelf(opstatus.Unspecified, l, inner, msg, a...)
-}
-
-//nolint:errorlint
-func WrapStatusLevelf(s opstatus.Name, l level.Name, inner error, msg string, a ...any) Error {
-	if len(msg) == 0 {
-		return WrapStatusLevel(s, l, inner)
-	}
-
-	if inner == nil {
-		return ErrStatusLevelf(s, l, msg, a...)
-	}
-
-	var (
-		baseMsg        = fmt.Sprintf(msg, a...)
-		innerErrString = inner.Error()
-	)
-
-	if innerErrString != "" {
-		if len(baseMsg) > 0 {
-			baseMsg += "; "
-		}
-
-		baseMsg += innerErrString
+	if t, ok := reason.(Error); ok && t.Level() == l && t.StatusName() == s {
+		return t
 	}
 
 	if s.IsUnspecified() {
-		s = TranslateStatus(inner)
+		s = TranslateStatus(reason)
 	}
 
 	e := &impl{
-		baseMsg:    baseMsg,
-		inner:      inner,
-		level:      l,
-		statusName: s,
+		b: reason.Error(),
+		r: reason,
+		l: l,
+		s: s,
 	}
-
-	e.orig = e
 
 	e.setFinalMsg()
 

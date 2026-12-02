@@ -9,8 +9,8 @@ import (
 	"github.com/google/uuid"
 
 	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
@@ -121,15 +121,13 @@ func (s *impl) MountOptionsString(ctx context.Context, mountPoint string) (res s
 		}
 	}()
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:            s.Log(),
-			Name:           findmntCmd,
-			Args:           []string{"-n", "-o", "OPTIONS", mountPoint},
-			StdoutMinLines: 1,
-			StdoutMaxLines: 1,
-		})
+	output, err := execext.CmdTextOut{
+		Args:           []string{"-n", "-o", "OPTIONS", mountPoint},
+		Log:            s.Log(),
+		Name:           findmntCmd,
+		StdoutMaxLines: 1,
+		StdoutMinLines: 1,
+	}.RunCollectedLines(ctx)
 	if err != nil {
 		return
 	}
@@ -146,22 +144,22 @@ func (s *impl) RootFSTypeCode(ctx context.Context) (res extcmd_model.FileSystemT
 		}
 	}()
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:            s.Log(),
-			Name:           findmntCmd,
-			Args:           []string{"-n", "-M", "/", "-o", "FSTYPE"},
-			StdoutMinLines: 1,
-			StdoutMaxLines: 1,
-		})
+	output, err := execext.CmdTextOut{
+		Args:           []string{"-n", "-M", "/", "-o", "FSTYPE"},
+		Log:            s.Log(),
+		Name:           findmntCmd,
+		StdoutMaxLines: 1,
+		StdoutMinLines: 1,
+	}.RunCollectedLines(ctx)
 	if err != nil {
-		return
+		return extcmd_model.FileSystemTypeCodeUnspecified, err
 	}
 
-	err = res.FromString(string(output[0]))
+	if err = res.FromString(string(output[0])); err != nil {
+		return extcmd_model.FileSystemTypeCodeUnspecified, err
+	}
 
-	return
+	return res, nil
 }
 
 func (s *impl) listRealAndUniq(ctx context.Context, targetCmdArg string) (res extcmd_model.MountInfoList, err error) {
@@ -191,21 +189,13 @@ func (s *impl) listRealAndUniq(ctx context.Context, targetCmdArg string) (res ex
 
 	args = append(args, "-o", "+UUID,LABEL,SIZE,AVAIL,FSROOT")
 
-	outputReader, err := osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:           args,
-			Log:            s.Log(),
-			StdoutMaxLines: maxCmdOutputBuffer,
-			Name:           findmntCmd,
-		})
-	if err != nil {
-		return
+	r := execext.CmdRawOut{Args: args, Log: s.Log(), Name: findmntCmd}.RunReader(ctx)
+
+	if err = res.FromFindmntOutputReaderJSON(r); err != nil {
+		return nil, err
 	}
 
-	err = res.FromFindmntOutputReaderJSON(outputReader)
-
-	return
+	return res, nil
 }
 
 func New(opts ...OptionFn) (_ Findmnt, err error) {

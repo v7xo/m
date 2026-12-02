@@ -11,6 +11,7 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/logext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
@@ -40,7 +41,7 @@ func (*ip2LocationDb1CSV) ReadAll(ctx context.Context, r io.Reader) (res IP4Bloc
 		log.Info(ctx).Msgf("succeeded to read IP4 block database, format '%s'; totally '%d' records", IP4BlockDbFormatLiteIP2Location1CSV, len(res))
 	}()
 
-	ctx = attrname.DictContext(ctx, attrname.Dict{attrname.LogScope: "lite-ip2location-1-csv"})
+	ctx = attrname.DictContext(ctx, attrname.Dict{attrname.LogScope: "gocl_netipext_ip2locationdb"})
 
 	csvReader := csv.NewReader(r)
 	csvReader.FieldsPerRecord = 4 // nolint
@@ -110,7 +111,7 @@ func (*ip2LocationDb1CSV) ReadAll(ctx context.Context, r io.Reader) (res IP4Bloc
 func NewIP4BlockDbReader(format IP4BlockDbFormat) (_ IP4BlockDbReader, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to create a new instance of IP4 block database reader, format '%s'; %w", format, err)
+			err = fmt.Errorf("failed to create a new instance of '%s', format '%s'; %w", typestring.TypeStringFor[IP4BlockDbReader](), format, err)
 		}
 	}()
 

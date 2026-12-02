@@ -7,8 +7,8 @@ import (
 	"fmt"
 
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
@@ -55,17 +55,12 @@ func (s *impl) List(ctx context.Context, filt Filter) (res model.BlockDeviceInfo
 		s.Log().Trace(ctx).Msgf("succeeded to list block devices using  filter '%s', list '%s'", filt, res)
 	}()
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:  s.Log(),
-			Name: "lsblk",
-			Args: []string{
-				"-nJpao",
-				"TYPE,LABEL,PATH,PARTUUID,UUID,FSTYPE,PARTLABEL",
-			},
-			StdoutMaxLines: model.DefaultCommandOutputLines,
-		})
+	output, err := execext.CmdTextOut{
+		Args:           []string{"-nJpao", "TYPE,LABEL,PATH,PARTUUID,UUID,FSTYPE,PARTLABEL"},
+		Log:            s.Log(),
+		Name:           "lsblk",
+		StdoutMaxLines: execext.DefaultStdoutMaxLines,
+	}.RunCollectedLines(ctx)
 	if err != nil {
 		return nil, err
 	}

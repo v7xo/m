@@ -15,6 +15,11 @@ import (
 // Run runs all the specified modules each in a separate goroutine and blocks until all of them are finished.
 // It's not expected that any module will finish before ctx signaled.
 func Run(ctx context.Context, log logext.Logger, mods ...Module) error {
+	log = log.
+		Tune().
+		AddAttrs(attrname.Dict{attrname.LogScope: LogScope}).
+		Tuned()
+
 	modsCopy := make([]Module, len(mods))
 
 	for i := range mods {

@@ -2,14 +2,14 @@ package metricstub
 
 import (
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 )
 
 //nolint:gochecknoglobals
 var (
-	StorageAPIQueryExecStatsScanSeconds = prommetric.MustNewHistogramVec(
+	StorageAPIQueryExecStatsScanSeconds = prometric.MustNewHistogramVec(
 		true,
-		prommetric.CLMetricsSubsystemName("storage_api"),
+		prometric.CLMetricsSubsystemName("storage_api"),
 		"query_exec_stats_scan_seconds",
 		"aggregates durations of storage API query scan ops in seconds",
 		[]string{
@@ -20,9 +20,9 @@ var (
 		},
 	)
 
-	StorageAPIQueryExecStatsExecSeconds = prommetric.MustNewHistogramVec(
+	StorageAPIQueryExecStatsExecSeconds = prometric.MustNewHistogramVec(
 		true,
-		prommetric.CLMetricsSubsystemName("storage_api"),
+		prometric.CLMetricsSubsystemName("storage_api"),
 		"query_exec_stats_exec_seconds",
 		"aggregates durations of storage API query exec ops in seconds",
 		[]string{
@@ -33,9 +33,9 @@ var (
 		},
 	)
 
-	StorageAPIQueryExecStatsAcquireConnSeconds = prommetric.MustNewHistogramVec(
+	StorageAPIQueryExecStatsAcquireConnSeconds = prometric.MustNewHistogramVec(
 		true,
-		prommetric.CLMetricsSubsystemName("storage_api"),
+		prometric.CLMetricsSubsystemName("storage_api"),
 		"query_exec_stats_acquire_conn_seconds",
 		"aggregates durations of storage API connection acquisition ops in seconds",
 		[]string{
@@ -45,9 +45,9 @@ var (
 		},
 	)
 
-	StorageAPIQueryExecStatsTotalSeconds = prommetric.MustNewHistogramVec(
+	StorageAPIQueryExecStatsTotalSeconds = prometric.MustNewHistogramVec(
 		true,
-		prommetric.CLMetricsSubsystemName("storage_api"),
+		prometric.CLMetricsSubsystemName("storage_api"),
 		"query_exec_stats_total_seconds",
 		"aggregates total durations of storage API query exec ops in seconds (time include conn acquire, exec, scan)",
 		[]string{
@@ -58,9 +58,9 @@ var (
 		},
 	)
 
-	StorageAPIQueryExecStatsRowsAffectedGaugeVec = prommetric.MustNewGaugeVec(
+	StorageAPIQueryExecStatsRowsAffectedGaugeVec = prometric.MustNewGaugeVec(
 		true,
-		prommetric.CLMetricsSubsystemName("storage_api"),
+		prometric.CLMetricsSubsystemName("storage_api"),
 		"query_exec_stats_rows_affected_count",
 		"counts storage API rows affected by query",
 		[]string{

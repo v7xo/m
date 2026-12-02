@@ -4,25 +4,22 @@ import (
 	"context"
 	"io"
 
-	"github.com/google/uuid"
-
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 )
 
 type Subvol interface {
 	Create(ctx context.Context, path string) error
 
-	// Deprecated: use [Subvol.DeleteByIDV2] instead.
-	DeleteByID(ctx context.Context, id int64, path string) error
-	DeleteByIDV2(ctx context.Context, id int64, path string, onlyIfReadOnlyNoChanges bool) error
+	DeleteByID(ctx context.Context, id int64, path string, flag SubvolDel) error
 
-	IsReadOnly(ctx context.Context, id int64, path string) (readOnly, noChanges bool, err error)
+	IsReadOnly(ctx context.Context, id int64, path string) (bool, error)
 
 	// Deprecated: use [Subvol.ListV2] instead.
 	List(ctx context.Context, mi model.MountInfo, excludeSnapshots bool) (SummaryList, error)
 	ListV2(ctx context.Context, mi extcmd_model.MountInfo, filt ListFilter) (SummaryList, error)
-	ByUUID(ctx context.Context, mi model.MountInfo, uuid uuid.UUID) (Summary, error)
+	ByUUID(ctx context.Context, mi model.MountInfo, uuid uuidext.UUID) (Summary, error)
 	ByDirList(ctx context.Context, dir string) (SummaryList, error)
 
 	SnapshotV2(ctx context.Context, subvol, dest string) (Summary, error)

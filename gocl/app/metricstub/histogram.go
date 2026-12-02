@@ -1,13 +1,13 @@
 package metricstub
 
 import (
-	clprom "rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 )
 
-func NewHistogramVec(component, name, help string, labels []string, buckets ...float64) (*clprom.HistogramVec, error) {
-	return clprom.NewHistogramVec(true, component, name, help, labels, buckets...)
+func NewHistogramVec(component, name, help string, labels []string, buckets ...float64) (*prometric.HistogramVec, error) {
+	return prometric.NewHistogramVec(true, component, name, help, labels, buckets...)
 }
 
-func MustNewHistogramVec(component, name, help string, labels []string, buckets ...float64) *clprom.HistogramVec {
-	return clprom.MustNewHistogramVec(true, component, name, help, labels, buckets...)
+func MustNewHistogramVec(component, name, help string, labels []string, buckets ...float64) *prometric.HistogramVec {
+	return prometric.MustNewHistogramVec(true, component, name, help, labels, buckets...)
 }

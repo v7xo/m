@@ -3,14 +3,14 @@ package typestring
 import (
 	"reflect"
 
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder/consts"
 )
 
 func TypeStringFor[T any]() string {
 	return TypeString(reflect.TypeFor[T]())
 }
 
-func TypeStringForExpr[T any](expr T) string {
+func TypeStringForExpr[T any](_ T) string {
 	return TypeString(reflect.TypeFor[T]())
 }
 
@@ -26,7 +26,7 @@ func TypeStringOfVal(val any) string {
 
 func TypeString(typ reflect.Type) string {
 	if typ == nil {
-		return placeholder.Nil
+		return consts.Nil
 	}
 
 	const pointerSpecifier = "*"

@@ -3,6 +3,9 @@ package ioext
 import (
 	"fmt"
 	"io"
+
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
 type (
@@ -12,72 +15,70 @@ type (
 		TotalDiscarded() int
 	}
 
-	discardAfterN struct {
+	discardOverlimit struct {
 		w              io.Writer
 		limit          int
 		totalDiscarded int
-		raiseErr       bool
+		err            bool
 	}
 )
 
-func (d *discardAfterN) Write(p []byte) (n int, err error) {
+func (d *discardOverlimit) Write(p []byte) (int, error) {
 	if d.limit <= 0 {
-		switch {
-		case d.raiseErr:
+		if d.err {
 			d.totalDiscarded += len(p)
-			err = d.discardError()
 
-			return
+			return 0, d.discardError()
 		}
 
-		n = len(p)
 		d.totalDiscarded += len(p)
 
-		return
+		return len(p), nil
 	}
 
-	var discardableLen int
+	var (
+		discLen int
+		discErr error
+	)
 
 	if len(p) > d.limit {
-		discardableLen = len(p) - d.limit
+		discLen = len(p) - d.limit
+		d.totalDiscarded += discLen
 
-		switch {
-		case d.raiseErr:
-			d.totalDiscarded += discardableLen
-			err = d.discardError()
-
-			return
+		if d.err {
+			discErr = d.discardError()
 		}
 
 		p = p[:d.limit]
 	}
 
-	n, err = d.w.Write(p)
+	n, wErr := d.w.Write(p)
 
 	if n > 0 {
 		d.limit -= n
 	}
 
 	if n != len(p) {
-		return
+		wErr = errs.JoinIfNot(wErr, io.ErrShortWrite)
 	}
 
-	n = discardableLen + len(p)
-	d.totalDiscarded += discardableLen
-
-	return
-}
-
-func (d *discardAfterN) TotalDiscarded() int { return d.totalDiscarded }
-
-func (d *discardAfterN) discardError() error {
-	return fmt.Errorf("write to discardable writer failed; total writes reached the limit of size '%d', all subsequent writes will be failed; err: %w", d.limit, io.ErrShortWrite)
-}
-
-func NewDiscardOverlimit(lim int, w io.Writer, raiseErr bool) DiscardOverlimit {
-	return &discardAfterN{
-		limit:    lim,
-		w:        w,
-		raiseErr: raiseErr,
+	if discErr == nil {
+		return discLen + n, wErr
 	}
+
+	return n, errs.Join(discErr, wErr)
+}
+
+func (d *discardOverlimit) TotalDiscarded() int { return d.totalDiscarded }
+
+func (d *discardOverlimit) discardError() error {
+	return fmt.Errorf("%w; write to '%s' writer failed; total writes reached the limit '%d' (total discarded '%d'), all subsequent writes will fail",
+		io.ErrShortWrite,
+		typestring.TypeStringForExpr(d),
+		d.limit,
+		d.totalDiscarded)
+}
+
+func NewDiscardOverlimit(lim int, w io.Writer, err bool) DiscardOverlimit {
+	return &discardOverlimit{limit: lim, w: w, err: err}
 }

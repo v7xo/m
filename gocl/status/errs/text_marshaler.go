@@ -4,7 +4,7 @@ import (
 	"encoding"
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/ptrof"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder/consts"
 )
 
 type TextError struct{ u error }
@@ -27,7 +27,7 @@ func (e *TextError) MarshalText() (text []byte, err error) {
 
 func (e *TextError) Error() string {
 	if e == nil {
-		return placeholder.Nil
+		return consts.Nil
 	}
 
 	return e.u.Error()

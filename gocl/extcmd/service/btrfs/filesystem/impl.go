@@ -6,8 +6,8 @@ import (
 
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/mount"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
@@ -106,17 +106,12 @@ func (s *impl) Make(ctx context.Context, params MakeParams) (err error) {
 		args = append(args, params.BackingDevice[i].Path())
 	}
 
-	_, err = osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              args,
-			Log:               s.Log(),
-			StdoutMaxLines:    model.DefaultCommandOutputLines,
-			Name:              "mkfs.btrfs",
-			RequiresSuperUser: true,
-		})
-
-	return
+	return execext.CmdDiscardOut{
+		Args:              args,
+		Log:               s.Log(),
+		Name:              "mkfs.btrfs",
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
 func (s *impl) Info(ctx context.Context, d model.BlockDeviceID) (res model.BtrfsInfo, err error) {

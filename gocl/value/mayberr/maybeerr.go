@@ -1,6 +1,9 @@
 package mayberr
 
 import (
+	"fmt"
+
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
@@ -11,43 +14,45 @@ type Of[T any] struct {
 	initialized bool
 }
 
-func (m Of[TValue]) HasErr() bool {
-	if m.initialized {
-		return m.err != nil
+func (m *Of[T]) ensureInitializedPanic() {
+	if m == nil {
+		panic(fmt.Errorf("%w; type '%s'", errs.ErrNilValue, typestring.TypeStringForExpr(m)))
 	}
 
-	panic(errs.ErrUninitializedValue)
-}
-
-func (m Of[TValue]) Err() error {
-	if m.initialized {
-		return m.err
+	if !m.initialized {
+		panic(fmt.Errorf("%w; type '%s'", errs.ErrUninitializedValue, typestring.TypeStringForExpr(m)))
 	}
-
-	panic(errs.ErrUninitializedValue)
 }
 
-func (m Of[TValue]) Val() (v TValue, err error) {
-	if m.initialized {
-		v, err = m.val, m.err
+func (m *Of[T]) HasErr() bool {
+	m.ensureInitializedPanic()
 
-		return
-	}
-
-	panic(errs.ErrUninitializedValue)
+	return m.err != nil
 }
 
-func (m Of[TValue]) MustVal() (v TValue) {
+func (m *Of[T]) Err() error {
+	m.ensureInitializedPanic()
+
+	return m.err
+}
+
+func (m *Of[T]) Val() (T, error) {
+	m.ensureInitializedPanic()
+
+	return m.val, m.err
+}
+
+func (m *Of[T]) MustVal() T {
 	v, err := m.Val()
-	if err == nil {
-		return
+	if err != nil {
+		panic(err)
 	}
 
-	panic(err)
+	return v
 }
 
-func (m Of[TValue]) Valid() bool {
-	return m.initialized
+func (m *Of[TValue]) Valid() bool {
+	return m != nil && m.initialized
 }
 
 func Val[T any](v T) Of[T] {

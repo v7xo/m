@@ -21,5 +21,5 @@ type Error interface {
 	WithStatusLevel(n opstatus.Name, l level.Name) Error
 
 	Is(e error) bool
-	Unwrap() error
+	Unwrap() []error
 }

@@ -32,10 +32,10 @@ func (s *validatorV10Wrapper) Struct(val any) error {
 
 	validatorPkgErr := validatorpkg.ValidationErrors{}
 	if errors.As(err, &validatorPkgErr) {
-		return fmt.Errorf("validation failed (type '%s'); %w", stringsext.TypeStringOfVal(val), errFromGoPlaygroundValidator(validatorPkgErr))
+		return fmt.Errorf("invalid '%s'; %w", stringsext.TypeStringOfVal(val), errFromGoPlaygroundValidator(validatorPkgErr))
 	}
 
-	return fmt.Errorf("value validation failed (type '%s'); %w", stringsext.TypeStringOfVal(val), err)
+	return fmt.Errorf("invalid '%s'; %w", stringsext.TypeStringOfVal(val), err)
 }
 
 // DefaultValidator returns default validator singleton.

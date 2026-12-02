@@ -106,7 +106,7 @@ func (c *Conf) BindFlagSetPrefix(prefix string, fls *pflag.FlagSet) error {
 	fls.Int64Var(
 		&c.RetryBufferLimit,
 		prefix+"request-body-buffer-limit",
-		ioext.DefaultApplicationBufferSize,
+		ioext.DefaultBufSize,
 		confExplanationPrefix+": max. size of request body buffer used on retries",
 	)
 

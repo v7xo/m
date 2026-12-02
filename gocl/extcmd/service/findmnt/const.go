@@ -1,8 +1,7 @@
 package findmnt
 
 const (
-	maxCmdOutputBuffer = 65536
-	findmntCmd         = "findmnt"
+	findmntCmd = "findmnt"
 
-	LogScope = "gocl_extcmd_lsblk"
+	LogScope = "gocl_extcmd_findmnt"
 )

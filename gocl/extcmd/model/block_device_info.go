@@ -3,19 +3,18 @@ package model
 import (
 	"strings"
 
-	"github.com/google/uuid"
-
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 )
 
 type BlockDeviceInfo struct {
 	FileSystemType       *FileSystemTypeCode
-	FileSystemUUID       *uuid.UUID
+	FileSystemUUID       *uuidext.UUID
 	FileSystemUUIDString *string
 	FileSystemLabel      *string
 	PartitionLabel       *string
-	PartitionUUID        *uuid.UUID
+	PartitionUUID        *uuidext.UUID
 	PartitionUUIDString  *string
 	Path                 string
 	Type                 BlockDeviceTypeCode

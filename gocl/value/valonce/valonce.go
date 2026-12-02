@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync/atomic"
 
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/gocl/value/mayberr"
 )
 
@@ -13,6 +14,7 @@ type (
 
 		Eval(ctx context.Context) (T, error)
 		TryGet() (T, bool)
+		TryCancel() bool
 	}
 
 	of[T any] struct {
@@ -22,26 +24,39 @@ type (
 	}
 )
 
-func (v *of[T]) TryGet() (val T, ok bool) {
+func (v *of[T]) TryCancel() bool {
+	select {
+	case _, ok := <-v.ch:
+		if !ok {
+			return false
+		}
+
+		v.res.Store(new(mayberr.Err[T](context.Canceled)))
+
+		return true
+	default:
+		return false
+	}
+}
+
+func (v *of[T]) TryGet() (T, bool) {
+	var zero T
+
 	if res := v.res.Load(); res != nil {
 		switch {
 		case res.HasErr():
-			return
+			return zero, false
 		}
 
-		val, ok = res.MustVal(), true
-
-		return
+		return res.MustVal(), true
 	}
 
-	return
+	return zero, false
 }
 
 func (v *of[T]) Eval(ctx context.Context) (val T, err error) {
 	if res := v.res.Load(); res != nil {
-		val, err = res.Val()
-
-		return
+		return res.Val()
 	}
 
 	select {
@@ -50,44 +65,53 @@ func (v *of[T]) Eval(ctx context.Context) (val T, err error) {
 			return v.res.Load().Val()
 		}
 	case <-ctx.Done():
-		err = context.Cause(ctx)
-
-		return
+		return val, context.Cause(ctx)
 	}
 
-	fnVal, fnErr := v.fn(ctx)
-	if fnErr == nil {
-		v.res.Store(mayberr.ValPointer(fnVal))
-	} else {
-		v.res.Store(mayberr.ErrPointer[T](fnErr))
-	}
+	var (
+		fnErr error
+		fnVal T
+	)
 
-	close(v.ch)
+	defer func() {
+		fnErr = errs.Join(fnErr, errs.PanicErr(recover()))
+		if fnErr == nil {
+			v.res.Store(new(mayberr.Val(fnVal)))
+			val = fnVal
+		} else {
+			v.res.Store(new(mayberr.Err[T](fnErr)))
+			err = fnErr
+		}
 
-	return v.res.Load().Val()
+		close(v.ch)
+	}()
+
+	fnVal, fnErr = v.fn(ctx)
+
+	return
 }
 
 // nolint
 func (*of[T]) isValOnce(T) {}
 
 func New[T any](fn func(context.Context) (T, error)) Of[T] {
-	res := &of[T]{fn: fn, ch: make(chan struct{}, 1)}
+	ret := &of[T]{fn: fn, ch: make(chan struct{}, 1)}
 
-	res.ch <- struct{}{}
+	ret.ch <- struct{}{}
 
-	return res
+	return ret
 }
 
 func Val[T any](v T) Of[T] {
-	res := &of[T]{}
-	res.res.Store(mayberr.ValPointer(v))
+	ret := &of[T]{}
+	ret.res.Store(new(mayberr.Val(v)))
 
-	return res
+	return ret
 }
 
 func Err[T any](err error) Of[T] {
-	res := &of[T]{}
-	res.res.Store(mayberr.ErrPointer[T](err))
+	ret := &of[T]{}
+	ret.res.Store(new(mayberr.Err[T](err)))
 
-	return res
+	return ret
 }

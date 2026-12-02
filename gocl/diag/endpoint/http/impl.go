@@ -15,7 +15,7 @@ import (
 
 	"rn.m.vo7.io/vo7io/m/gocl/diag/endpoint"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/logext"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/prompusher"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/readiness"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
@@ -239,7 +239,7 @@ func (s *impl) makeHTTPMux(stopCtx context.Context) (mux *http.ServeMux, err err
 }
 
 func makeMetricsHandler(stop context.Context, log logext.Logger) (res http.Handler, err error) {
-	reg := prommetric.DefaultRegistry()
+	reg := prometric.DefaultRegistry()
 
 	biColl := collectors.NewBuildInfoCollector()
 	if err = reg.Register(biColl); err != nil {

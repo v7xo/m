@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,15 +13,15 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/google/uuid"
-
 	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/findmnt"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/ptrof"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
+	"rn.m.vo7.io/vo7io/m/gocl/value/mayberr"
 )
 
 type impl struct {
@@ -60,16 +61,7 @@ func (s *impl) Send(ctx context.Context, parent, subvol string, w io.Writer) (er
 
 	cmdArgs = append(cmdArgs, subvol)
 
-	return osutil.Exec(
-		ctx,
-		osutil.ExecParamsRawOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-			Stdout:            w,
-		},
-	)
+	return execext.CmdRawOut{Args: cmdArgs, Log: s.Log(), Name: btrfsCmdName, RequiresSuperUser: true, Stdout: w}.Run(ctx)
 }
 
 func (s *impl) Receive(ctx context.Context, dest string, r io.Reader) error {
@@ -78,7 +70,7 @@ func (s *impl) Receive(ctx context.Context, dest string, r io.Reader) error {
 	return err
 }
 
-func (s *impl) ByUUID(ctx context.Context, mi extcmd_model.MountInfo, uuid uuid.UUID) (Summary, error) {
+func (s *impl) ByUUID(ctx context.Context, mi extcmd_model.MountInfo, uuid uuidext.UUID) (Summary, error) {
 	list, err := s.ListV2(ctx, mi, ListFilter{UUID: uuidext.List{uuid}})
 	if err != nil {
 		return Summary{}, err
@@ -227,23 +219,19 @@ func (s *impl) SnapshotV2(ctx context.Context, subvol, dest string) (_ Summary, 
 		snapshotPath = dest
 	}
 
-	cmdArgs := []string{subvolSubcmdName, "snapshot", "-r", subvol, snapshotPath}
+	cmdArgs := []string{subvolCmdName, "snapshot", "-r", subvol, snapshotPath}
 
-	_, err = osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			StdoutMaxLines:    extcmd_model.DefaultCommandOutputLines,
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-		},
-	)
+	err = execext.CmdDiscardOut{
+		Args:              cmdArgs,
+		Log:               s.Log(),
+		Name:              btrfsCmdName,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 	if err != nil {
 		return Summary{}, err
 	}
 
-	res, err := s.showSubvolume(ctx, snapshotPath)
+	res, err := s.showSubvolume(ctx, nil, snapshotPath)
 	if err != nil {
 		return Summary{}, fmt.Errorf("snapshot was created, but an error occurred while getting info about created snapshot ('%s'); %w", snapshotPath, err)
 	}
@@ -251,12 +239,12 @@ func (s *impl) SnapshotV2(ctx context.Context, subvol, dest string) (_ Summary, 
 	return res, nil
 }
 
-func (s *impl) IsReadOnly(ctx context.Context, id int64, path string) (readOnly, noChanges bool, err error) {
+func (s *impl) IsReadOnly(ctx context.Context, id int64, path string) (readOnly bool, err error) {
 	var sum Summary
 
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to get read-only mark for BTRFS subvolume with ID '%d' (path '%s'); %w", id, path, err)
+			err = fmt.Errorf("failed to read read-only marker of BTRFS subvolume (ID '%d', path '%s'); %w", id, path, err)
 
 			s.Log().Err(ctx, err).Send()
 
@@ -265,57 +253,42 @@ func (s *impl) IsReadOnly(ctx context.Context, id int64, path string) (readOnly,
 
 		s.Log().
 			Trace(ctx).
-			Msgf("succeeded to get read-only mark for BTRFS subvolume with ID '%d' (path '%s');"+
-				" mark '%v', no changes '%v' (creation generation: '%d', generation: '%d', received UUID: '%s')",
+			Msgf("succeeded to read read-only marker of BTRFS subvolume (ID '%d', path '%s');"+
+				" read-only '%v' (creation generation: '%d', generation: '%d', received UUID: '%s')",
 				id,
 				path,
 				readOnly,
-				noChanges,
 				sum.CreationGeneration,
 				sum.Generation,
 				sum.ReceivedUUID)
 	}()
 
-	cmdArgs := []string{subvolSubcmdName, "show", "-r", stringsext.FormatInt(id), "-b", path}
+	cmdArgs := []string{subvolCmdName, "show", "-r", stringsext.FormatInt(id), "-b", path}
 
-	r, err := osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			StdoutMaxLines:    extcmd_model.DefaultCommandOutputLines,
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-		},
-	)
-	if err != nil {
-		return false, false, err
-	}
+	r := execext.CmdRawOut{Args: cmdArgs, Log: s.Log(), Name: btrfsCmdName, RequiresSuperUser: true}.RunReader(ctx)
 
 	if err = sum.FromBtrfsSubvolumeShowOutputReader(r); err != nil {
-		return false, false, err
+		return false, err
 	}
 
 	if sum.isReadOnly == nil {
-		return false, false, errors.New("unexpected miss of read-only mark in subvolume summary object")
+		return false, errors.New("unexpected miss of read-only mark in subvolume summary")
 	}
 
-	return *sum.isReadOnly,
-		sum.CreationGeneration == sum.Generation || sum.ReceivedUUID != uuid.Nil,
-		nil
+	return *sum.isReadOnly, nil
 }
 
-func (s *impl) DeleteByIDV2(ctx context.Context, id int64, path string, onlyIfReadOnlyNoChanges bool) (err error) {
+func (s *impl) DeleteByID(ctx context.Context, id int64, path string, flag SubvolDel) (err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to delete BTRFS subvolume with ID '%d' (path '%s'); %w", id, path, err)
+			err = fmt.Errorf("failed to delete BTRFS subvolume (ID '%d', path '%s'), delete flags '%s'; %w", id, path, flag, err)
 
 			s.Log().Err(ctx, err).Send()
 
 			return
 		}
 
-		s.Log().Trace(ctx).Msgf("succeeded to delete BTRFS subvolume with ID '%d' (path '%s')", id, path)
+		s.Log().Trace(ctx).Msgf("succeeded to delete BTRFS subvolume (ID '%d', path '%s'), delete flags '%s'", id, path, flag)
 	}()
 
 	const minSubvolID = 6
@@ -325,40 +298,54 @@ func (s *impl) DeleteByIDV2(ctx context.Context, id int64, path string, onlyIfRe
 	}
 
 	if path == "" {
-		return errors.New("file system path argument can't be an empty string")
+		return errors.New("file system path argument not specified")
 	}
 
-	switch {
-	case onlyIfReadOnlyNoChanges:
-		var readOnly, noChanges bool
+	var sum *Summary
 
-		if readOnly, noChanges, err = s.IsReadOnly(ctx, id, path); err != nil {
+	switch {
+	case flag&(SubvolDelReadOnly|SubvolDelNoChanges) != SubvolDelUnspecified:
+		sum, err = ptrof.OfErr(s.showSubvolume(ctx, &id, path))
+		if err != nil {
 			return err
-		} else if !readOnly {
-			return errors.New("deletion rejected due to specified subvolume is not read-only")
-		} else if !noChanges {
-			return errors.New("deletion rejected due to specified subvolume was changed since creation")
 		}
 	}
 
-	cmdArgs := []string{subvolSubcmdName, "delete", "--subvolid", strconv.FormatInt(id, 10), path}
+	switch {
+	case flag&SubvolDelReadOnly == SubvolDelReadOnly:
+		if sum.isReadOnly == nil {
+			return errors.New("unexpected miss of read-only marker in subvolume summary")
+		} else if !*sum.isReadOnly {
+			return errors.New("deletion rejected due to the subvolume is not read-only")
+		}
+	}
 
-	_, err = osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			StdoutMaxLines:    extcmd_model.DefaultCommandOutputLines,
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-		},
-	)
+	switch {
+	case flag&SubvolDelNoChanges == SubvolDelNoChanges && sum.ReceivedUUID == uuidext.Nil:
+		for _, change := range s.findNew(ctx, path, sum.CreationGeneration) {
+			if change.HasErr() {
+				return change.Err()
+			}
 
-	return err
-}
+			changeVal := change.MustVal()
+			if changeVal.TrailerTxIDMarker != nil {
+				break
+			}
 
-func (s *impl) DeleteByID(ctx context.Context, id int64, path string) (err error) {
-	return s.DeleteByIDV2(ctx, id, path, false)
+			if changeVal.Generation != sum.CreationGeneration {
+				return fmt.Errorf("deletion rejected due to the subvolume has change '%s' since generation '%d' as at least", changeVal, sum.CreationGeneration)
+			}
+		}
+	}
+
+	cmdArgs := []string{subvolCmdName, "delete", "--commit-each", "--subvolid", strconv.FormatInt(id, 10), path}
+
+	return execext.CmdDiscardOut{
+		Args:              cmdArgs,
+		Log:               s.Log(),
+		Name:              btrfsCmdName,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
 func (s *impl) Create(ctx context.Context, path string) (err error) {
@@ -378,47 +365,73 @@ func (s *impl) Create(ctx context.Context, path string) (err error) {
 		return errors.New("subvolume path argument can't be an empty string")
 	}
 
-	cmdArgs := []string{"-q", subvolSubcmdName, "create", "-p", path}
+	cmdArgs := []string{"-q", subvolCmdName, "create", "-p", path}
 
-	_, err = osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			StdoutMaxLines:    extcmd_model.DefaultCommandOutputLines,
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-		},
-	)
-
-	return
+	return execext.CmdDiscardOut{
+		Args:              cmdArgs,
+		Log:               s.Log(),
+		Name:              btrfsCmdName,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
-func (s *impl) showSubvolume(ctx context.Context, path string) (res Summary, err error) {
+func (s *impl) findNew(ctx context.Context, path string, lastGen int64) iter.Seq2[int, mayberr.Of[Change]] {
+	outter := fmt.Errorf("failed to gather BTRFS subvolume changes (path '%s') since specified genetation ID '%d'", path, lastGen)
+
+	return func(yield func(int, mayberr.Of[Change]) bool) {
+		p := execext.CmdTextOut{
+			Args:              []string{subvolCmdName, "find-new", path, strconv.Itoa(int(lastGen))},
+			Log:               s.Log(),
+			Name:              btrfsCmdName,
+			RequiresSuperUser: true,
+			StdoutMaxLines:    extcmd_model.DefaultCmdOutMaxLines,
+			StdoutMinLines:    1,
+		}
+
+		for lineNum, line := range p.RunLines(ctx) {
+			var next mayberr.Of[Change]
+
+			switch {
+			case line.HasErr():
+				next = mayberr.Err[Change](fmt.Errorf("%w; failed to read next line '%d'; %w", outter, lineNum, line.Err()))
+			default:
+				change := Change{}
+
+				if parseErr := change.FromBtrfsSubvolumeFindNewOutputLine(line.MustVal()); parseErr != nil {
+					next = mayberr.Err[Change](fmt.Errorf("%w; failed to read next line '%d'; %w", outter, lineNum, parseErr))
+
+					break
+				}
+
+				next = mayberr.Val(change)
+			}
+
+			if !yield(lineNum, next) {
+				break
+			}
+		}
+	}
+}
+
+func (s *impl) showSubvolume(ctx context.Context, id *int64, path string) (res Summary, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to get BTRFS subvolume summary for the specified path '%s'; %w", path, err)
+			err = fmt.Errorf("failed to retrieve the summary of BTRFS subvolume (ID '%s', path '%s'); %w", stringsext.FormatIntPtr(id), path, err)
 		}
 	}()
 
-	cmdArgs := []string{subvolSubcmdName, "show", "-b", path}
+	cmdArgs := []string{subvolCmdName, "show"}
 
-	r, err := osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			StdoutMaxLines:    extcmd_model.DefaultCommandOutputLines,
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-		},
-	)
-	if err != nil {
-		return Summary{}, err
+	if id != nil {
+		cmdArgs = append(cmdArgs, "-r", strconv.Itoa(int(*id)))
 	}
 
+	cmdArgs = append(cmdArgs, "-b", path)
+
+	r := execext.CmdRawOut{Args: cmdArgs, Log: s.Log(), Name: btrfsCmdName, RequiresSuperUser: true}.RunReader(ctx)
+
 	if err = res.FromBtrfsSubvolumeShowOutputReader(r); err != nil {
-		return
+		return Summary{}, err
 	}
 
 	res.ReachPath = path
@@ -438,21 +451,9 @@ func (s *impl) listSubvolumes(ctx context.Context, mi extcmd_model.MountInfo) (S
 		return nil, fmt.Errorf("BTRFS mount subvolume ID not determined from mount info '%s' the path belongs to", mi)
 	}
 
-	cmdArgs := []string{subvolSubcmdName, "list", "-pcguqR", "--sort=rootid", mi.Target}
+	cmdArgs := []string{subvolCmdName, "list", "-pcguqR", "--sort=rootid", mi.Target}
 
-	r, err := osutil.ExecTextOutputReader(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Args:              cmdArgs,
-			Log:               s.Log(),
-			StdoutMaxLines:    extcmd_model.DefaultCommandOutputLines,
-			Name:              btrfsCmdName,
-			RequiresSuperUser: true,
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
+	r := execext.CmdRawOut{Args: cmdArgs, Log: s.Log(), Name: btrfsCmdName, RequiresSuperUser: true}.RunReader(ctx)
 
 	var res SummaryList
 
@@ -594,7 +595,7 @@ func (s *impl) transmit(ctx context.Context, p TransmitParams) (_ Summary, err e
 
 	destSnapReachPath := filepath.Join(destRealPath, filepath.Base(p.Source))
 
-	destSnap, err := s.showSubvolume(ctx, destSnapReachPath)
+	destSnap, err := s.showSubvolume(ctx, nil, destSnapReachPath)
 	if err != nil {
 		return Summary{},
 			fmt.Errorf("succeeded to complete receive operation but an error occurred while getting info about received subvolume ('%s'); %w", destSnapReachPath, err)
@@ -637,17 +638,13 @@ func (s *impl) receive(ctx context.Context, dest string, r io.Reader) (destRealP
 	cmdArgs := []string{"receive", "-q", destRealPath}
 
 	return destRealPath,
-		osutil.Exec(
-			ctx,
-			osutil.ExecParamsRawOutput{
-				Args:              cmdArgs,
-				Log:               s.Log(),
-				Name:              btrfsCmdName,
-				RequiresSuperUser: true,
-				Stdin:             r,
-				Stdout:            io.Discard,
-			},
-		)
+		execext.CmdDiscardOut{
+			Args:              cmdArgs,
+			Log:               s.Log(),
+			Name:              btrfsCmdName,
+			RequiresSuperUser: true,
+			Stdin:             r,
+		}.Run(ctx)
 }
 
 func New(opts ...OptionFn) (_ Subvol, err error) {

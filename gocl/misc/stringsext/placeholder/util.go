@@ -6,10 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"rn.m.vo7.io/vo7io/m/gocl/status/clerr"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
-
-var ErrUnknownEnumInvalidFormat = clerr.Errf("unknown enum name string representation not valid")
 
 func UnknownIfEmpty(v string) string {
 	if len(v) == 0 {
@@ -74,7 +72,7 @@ func ParseUknownEnumInt[T ~int | ~int64 | ~int32 | ~int16 | ~int8](val string) (
 		}
 	}
 
-	return zero, ErrUnknownEnumInvalidFormat
+	return zero, errs.ErrUnknownEnumInvalidFormat
 }
 
 func UnknownEnumUint[T ~uint | ~uint64 | ~uint32 | ~uint16 | ~uint8](v T) string {

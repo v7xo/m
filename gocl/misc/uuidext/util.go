@@ -58,8 +58,8 @@ func Rand8BHex() (string, error) {
 	return hex.EncodeToString(newUUID[:8]), nil
 }
 
-func Obfuscate(v uuid.UUID) (res uuid.UUID) {
-	if v == uuid.Nil {
+func Obfuscate(v UUID) (res UUID) {
+	if v == Nil {
 		return
 	}
 
@@ -118,13 +118,11 @@ func RequestIDHex() (string, error) {
 	return string(enc), nil
 }
 
-func Slice(u uuid.UUID) []byte { return u[:] }
-
-func MustNewV7() uuid.UUID {
+func MustNewV7() UUID {
 	res, err := uuid.NewV7()
 	if err != nil {
 		panic(err)
 	}
 
-	return res
+	return UUID(res)
 }

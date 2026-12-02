@@ -9,8 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	grpc_mv "github.com/grpc-ecosystem/go-grpc-middleware"
-	grpc_prom "github.com/grpc-ecosystem/go-grpc-prometheus"
+	grpc_mw "github.com/grpc-ecosystem/go-grpc-middleware"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -22,7 +21,6 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/app/appmodule"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/logext"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/readiness"
 	clgrpc "rn.m.vo7.io/vo7io/m/gocl/grpc"
 	"rn.m.vo7.io/vo7io/m/gocl/grpc/mw/contextenrich"
@@ -104,16 +102,6 @@ func (s *impl) initializeGRPC(ctx context.Context) (err error) {
 
 		reflection.Register(s.grpcSrv)
 		s.Log().Trace(ctx).Msg("reflection service registered")
-	}
-
-	if !s.noMetrics {
-		grpc_prom.EnableHandlingTimeHistogram()
-
-		if _, err = grpc_prom.RegisterDefaultServerMetricsWithRegisterer(prommetric.DefaultRegistrer()); err != nil {
-			return
-		}
-
-		grpc_prom.Register(s.grpcSrv)
 	}
 
 	return nil
@@ -234,25 +222,20 @@ func createListener(stopCtx context.Context, host string, port int) (net.Listene
 func buildGRPCUnaryInterceptor(srv *impl, log logext.Logger) (grpc.UnaryServerInterceptor, error) {
 	var interceptors []grpc.UnaryServerInterceptor
 
-	if !srv.noMetrics {
-		interceptors = append(interceptors, grpc_prom.UnaryServerInterceptor)
-	}
-
 	interceptors = append(interceptors, makeErrStatusTranslatorInterceptor(srv.preventErrDetailedMessage))
 
-	ctxEnrich, err := contextenrich.New(contextenrich.Option().Log(log))
+	contextEnrich, err := contextenrich.New(contextenrich.Option().Log(log))
 	if err != nil {
 		return nil, err
 	}
 
-	interceptors = append(interceptors, ctxEnrich)
+	interceptors = append(interceptors, contextEnrich)
 
-	if !srv.noMetrics {
-		// TODO: in future versions mw below should replace third-party [grpc_prom.UnaryServerInterceptor].
-		var metricsUnary grpc.UnaryServerInterceptor
-
-		if metricsUnary, err = metrics.New(metrics.Option().Log(log)); err != nil {
-			return nil, err
+	switch {
+	case !srv.noMetrics:
+		metricsUnary, metricsMWErr := metrics.New(metrics.Option().Log(log))
+		if metricsMWErr != nil {
+			return nil, metricsMWErr
 		}
 
 		interceptors = append(interceptors, metricsUnary)
@@ -271,7 +254,7 @@ func buildGRPCUnaryInterceptor(srv *impl, log logext.Logger) (grpc.UnaryServerIn
 	case 1:
 		return interceptors[0], nil
 	default:
-		return grpc_mv.ChainUnaryServer(interceptors...), nil
+		return grpc_mw.ChainUnaryServer(interceptors...), nil
 	}
 }
 

@@ -1,7 +1,5 @@
 package errs
 
-import (
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
-)
+import "rn.m.vo7.io/vo7io/m/gocl/status/clerr"
 
-var ErrUnknownEnumInvalidFormat = placeholder.ErrUnknownEnumInvalidFormat
+var ErrUnknownEnumInvalidFormat = clerr.Errf("unknown enum name string representation not valid")

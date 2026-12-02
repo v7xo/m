@@ -211,7 +211,7 @@ func New(opts ...OptionFn) (res http.RoundTripper, err error) {
 	}()
 
 	impl := &impl{
-		retryBufLimit: ioext.DefaultApplicationBufferSize,
+		retryBufLimit: ioext.DefaultBufSize,
 		maxRetries:    DefaultMaxRetries,
 	}
 	if err = fopt.Apply(impl, opts...); err != nil {

@@ -172,7 +172,7 @@ func NewChunker(opts ...chunkerOptionFn) (res *chunker, err error) {
 		}
 	}()
 
-	res = &chunker{chunkLength: DefaultApplicationBufferSize}
+	res = &chunker{chunkLength: DefaultBufSize}
 	if err = fopt.Apply(res, opts...); err != nil {
 		return
 	}

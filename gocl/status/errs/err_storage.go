@@ -9,7 +9,6 @@ var (
 	ErrConstraintViolation = clerr.ErrStatusf(opstatus.DBConstraintViolation, "operation leads to storage constraint violation")
 
 	ErrStorageTypeUnsupported = clerr.ErrStatusf(opstatus.DBFail, "storage type is not supported")
-	ErrNoStorageAPIInContext  = clerr.ErrStatusf(opstatus.DBFail, "current context not associated with required storage API instance")
 
 	ErrTxExists               = clerr.ErrStatusf(opstatus.DBFail, "tx has already been opened")
 	ErrTxRequired             = clerr.ErrStatusf(opstatus.DBFail, "tx required to perform this operation")

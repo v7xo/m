@@ -3,7 +3,7 @@ package cryptsetup
 import "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 
 const (
-	maxCommandOutputBuffer     = model.DefaultCommandOutputLines
+	maxCommandOutputBuffer     = model.DefaultCmdOutMaxLines
 	luks2DeviceType            = "luks2"
 	luksDeviceMapperPathPrefix = "/dev/mapper/"
 

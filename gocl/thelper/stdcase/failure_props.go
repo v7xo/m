@@ -65,7 +65,7 @@ func (f FailureProps) RequireConformErrorMsgf(t *testing.T, err error, msg strin
 		}
 
 		if f.ShouldFailAsErr != nil {
-			require.ErrorAs(t, err, f.ShouldFailAsErr, fmt.Sprintf("actual test case error violates \"As\" condition%s", userMsg))
+			require.ErrorAs(t, err, &f.ShouldFailAsErr, fmt.Sprintf("actual test case error violates \"As\" condition%s", userMsg))
 		}
 
 		if f.ShouldFailIsErr != nil {

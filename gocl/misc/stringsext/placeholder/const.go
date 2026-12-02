@@ -1,6 +1,9 @@
 package placeholder
 
-import "rn.m.vo7.io/vo7io/m/gocl/status/opstatus"
+import (
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder/consts"
+	"rn.m.vo7.io/vo7io/m/gocl/status/opstatus"
+)
 
 const (
 	ErrDetailedMessageOmitted = "<error detailed message omitted (see logs)>"
@@ -8,12 +11,12 @@ const (
 	Auto           = "<auto>"
 	Default        = "<default>"
 	Deprecated     = "<deprecated>"
-	Empty          = "<empty>"
-	Err            = "<error>"
+	Empty          = consts.Empty
+	Err            = consts.Err
 	Failed         = "<failed>"
 	Infinity       = "<infinity>"
 	Missing        = "<missing>"
-	Nil            = "<nil>"
+	Nil            = consts.Nil
 	NoName         = "<no name>"
 	NotApplicable  = "<not applicable>"
 	NotAvailable   = "<n/a>"

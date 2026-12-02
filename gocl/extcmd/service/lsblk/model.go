@@ -5,8 +5,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 )
@@ -72,7 +70,7 @@ func (v *commandOutput) toBlockDeviceList() (res model.BlockDeviceInfoList, err 
 		}
 
 		if item.PartitionUUID != nil && *item.PartitionUUID != "" {
-			if uuidParsed, uuidParseErr := uuid.Parse(*item.PartitionUUID); uuidParseErr == nil {
+			if uuidParsed, uuidParseErr := uuidext.Parse(*item.PartitionUUID); uuidParseErr == nil {
 				resItem.PartitionUUID = &uuidParsed
 			}
 
@@ -80,7 +78,7 @@ func (v *commandOutput) toBlockDeviceList() (res model.BlockDeviceInfoList, err 
 		}
 
 		if item.FileSystemUUID != nil && *item.FileSystemUUID != "" {
-			if uuidParsed, uuidParseErr := uuid.Parse(*item.FileSystemUUID); uuidParseErr == nil {
+			if uuidParsed, uuidParseErr := uuidext.Parse(*item.FileSystemUUID); uuidParseErr == nil {
 				resItem.FileSystemUUID = &uuidParsed
 			}
 

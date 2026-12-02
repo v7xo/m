@@ -9,15 +9,17 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/value/enum"
 )
 
-//nolint:tagliatelle
+// nolint:tagliatelle,tagalign
 type MountInfoFilter struct {
-	FileSystemUUID  *[]uuid.UUID                   `yaml:"file_system_uuid,omitempty"`
-	FileSystemLabel *[]string                      `yaml:"file_system_label,omitempty"`
-	FileSystemType  *[]enum.Of[FileSystemTypeCode] `yaml:"file_system_type_code,omitempty"`
-	Target          *[]string                      `yaml:"target,omitempty"`
-	OptionsAll      *MountOptions                  `yaml:"options_all,omitempty"`
-	OptionsAny      *MountOptions                  `yaml:"options_any,omitempty"`
+	FileSystemUUID  *[]uuid.UUID                   `yaml:"file_system_uuid,omitempty" json:"file_system_uuid,omitempty"`
+	FileSystemLabel *[]string                      `yaml:"file_system_label,omitempty" json:"file_system_label,omitempty"`
+	FileSystemType  *[]enum.Of[FileSystemTypeCode] `yaml:"file_system_type_code,omitempty" json:"file_system_type_code,omitempty"`
+	Target          *[]string                      `yaml:"target,omitempty" json:"target,omitempty"`
+	OptionsAll      *MountOptions                  `yaml:"options_all,omitempty" json:"options_all,omitempty"`
+	OptionsAny      *MountOptions                  `yaml:"options_any,omitempty" json:"options_any,omitempty"`
 }
+
+func (v MountInfoFilter) IsZero() bool { return v.Empty() }
 
 func (v MountInfoFilter) Empty() bool {
 	return (v.FileSystemUUID == nil || *v.FileSystemUUID == nil) &&

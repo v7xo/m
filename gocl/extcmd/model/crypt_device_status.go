@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
 type CryptDeviceStatus struct {
@@ -20,16 +21,22 @@ type CryptDeviceStatus struct {
 }
 
 //nolint:gocognit,maintidx,gofumpt
-func (v *CryptDeviceStatus) FromCryptsetupStatusOutput(val [][]byte, id BlockDeviceID) (err error) {
-	if v == nil {
-		return
-	}
-
+func (v *CryptDeviceStatus) FromCryptsetupStatusOutput(in [][]byte, id BlockDeviceID) (err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map crypt device status model from 'cryptsetup' command output; err: %w", err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
 		}
 	}()
+
+	if in == nil {
+		if v == nil {
+			return nil
+		}
+
+		*v = CryptDeviceStatus{}
+
+		return nil
+	}
 
 	if id == nil {
 		return errors.New("no device ID argument specified")
@@ -52,13 +59,13 @@ func (v *CryptDeviceStatus) FromCryptsetupStatusOutput(val [][]byte, id BlockDev
 		parseContextFieldVal
 	)
 
-	for i := range val {
+	for i := range in {
 		fieldNameBuf = fieldNameBuf[:0]
 		fieldValBuf = fieldValBuf[:0]
 
 		currentParseContext := parseContextFieldName
 
-		for _, sym := range val[i] {
+		for _, sym := range in[i] {
 			switch sym {
 			case '\t', ' ':
 				if currentParseContext == parseContextFieldName {

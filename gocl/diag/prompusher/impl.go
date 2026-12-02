@@ -9,7 +9,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/push"
 
 	"rn.m.vo7.io/vo7io/m/gocl/appmeta/info"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
@@ -38,7 +38,7 @@ func (i *impl) Start(stop context.Context) (err error) {
 
 	go func() {
 		p := push.New(i.conf.GatewayAddress, info.CmdAppQualifiedName()).
-			Gatherer(prommetric.DefaultRegistry())
+			Gatherer(prometric.DefaultRegistry())
 
 		ticker := time.NewTicker(i.conf.Interval)
 		defer ticker.Stop()

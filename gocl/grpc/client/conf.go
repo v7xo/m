@@ -24,7 +24,7 @@ func (c *Conf) BindFlagSetPrefix(prefix string, flset *pflag.FlagSet) error {
 	flset.StringVar(
 		&c.Host,
 		prefix+"host",
-		"",
+		grpc.DefaultConnectToHost,
 		"host part of addr to connect to",
 	)
 	flset.StringVar(
@@ -73,9 +73,7 @@ func (c *Conf) TransportCredentialsPreset() grpc.TransportCredentialsPreset {
 	return grpc.TransportCredentialsPreset(c.TransportCredentialsPresetString)
 }
 
-func (c *Conf) Validate(v validation.Validator) (err error) {
-	return v.Struct(c)
-}
+func (c *Conf) Validate(v validation.Validator) error { return v.Struct(c) }
 
 // [FlenvRootConf] returns gRPC-client configuration as it would be the root configuration object.
 //

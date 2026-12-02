@@ -2,13 +2,13 @@ package metricstub
 
 import (
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 )
 
 var (
-	ResourceOpenOKCount = prommetric.MustNewCounterVec(
+	ResourceOpenOKCount = prometric.MustNewCounterVec(
 		false,
-		prommetric.CLMetricsSubsystemName("resource"),
+		prometric.CLMetricsSubsystemName("resource"),
 		"open_success_count",
 		"indicates the count of succeeded open operation of resource (DB conn, file, etc)",
 		[]string{
@@ -18,9 +18,9 @@ var (
 		},
 	)
 
-	ResourceCloseOKCount = prommetric.MustNewCounterVec(
+	ResourceCloseOKCount = prometric.MustNewCounterVec(
 		false,
-		prommetric.CLMetricsSubsystemName("resource"),
+		prometric.CLMetricsSubsystemName("resource"),
 		"close_success_count",
 		"indicates the count of succeeded close operation of resource (DB conn, file, etc)",
 		[]string{

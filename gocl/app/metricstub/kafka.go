@@ -2,13 +2,13 @@ package metricstub
 
 import (
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 )
 
 var (
-	KafkaFetchMsgCount = prommetric.MustNewCounterVec(
+	KafkaFetchMsgCount = prometric.MustNewCounterVec(
 		false,
-		prommetric.CLMetricsSubsystemName("kafka"),
+		prometric.CLMetricsSubsystemName("kafka"),
 		"fetch_msg_count",
 		"indicates the count of messages fetched from Kafka topic by consumer",
 		[]string{
@@ -17,9 +17,9 @@ var (
 			attrname.HasFailed.String(),
 		})
 
-	KafkaSendCommitMsgCount = prommetric.MustNewCounterVec(
+	KafkaSendCommitMsgCount = prometric.MustNewCounterVec(
 		false,
-		prommetric.CLMetricsSubsystemName("kafka"),
+		prometric.CLMetricsSubsystemName("kafka"),
 		"send_commit_msg_count",
 		"indicates the count of messages which succeeded/failed to send commit",
 		[]string{
@@ -28,9 +28,9 @@ var (
 			attrname.HasFailed.String(),
 		})
 
-	KafkaProduceMsgCount = prommetric.MustNewCounterVec(
+	KafkaProduceMsgCount = prometric.MustNewCounterVec(
 		false,
-		prommetric.CLMetricsSubsystemName("kafka"),
+		prometric.CLMetricsSubsystemName("kafka"),
 		"produce_msg_count",
 		"indicates the count of produced messages to Kafka topic",
 		[]string{

@@ -10,8 +10,8 @@ import (
 	"github.com/google/uuid"
 
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
@@ -42,17 +42,12 @@ func (s *impl) Close(ctx context.Context, d model.BlockDeviceID) (err error) {
 
 	cmdArgs := []string{"close", mapperName}
 
-	_, err = osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:               s.Log(),
-			Name:              cryptsetupCmdName,
-			Args:              cmdArgs,
-			StdoutMaxLines:    maxCommandOutputBuffer,
-			RequiresSuperUser: true,
-		})
-
-	return
+	return execext.CmdDiscardOut{
+		Log:               s.Log(),
+		Name:              cryptsetupCmdName,
+		Args:              cmdArgs,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
 func (s *impl) UUID(ctx context.Context, d model.BlockDeviceID) (res uuid.UUID, err error) {
@@ -76,18 +71,20 @@ func (s *impl) UUID(ctx context.Context, d model.BlockDeviceID) (res uuid.UUID, 
 
 	const minOutputLines = 9
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:               s.Log(),
-			Name:              cryptsetupCmdName,
-			Args:              cmdArgs,
-			StdoutMaxLines:    maxCommandOutputBuffer,
-			RequiresSuperUser: true,
-			StdoutMinLines:    minOutputLines,
-		})
+	output, err := execext.CmdTextOut{
+		Args:              cmdArgs,
+		Log:               s.Log(),
+		Name:              cryptsetupCmdName,
+		RequiresSuperUser: true,
+		StdoutEnoughLines: minOutputLines,
+		StdoutMaxLines:    execext.DefaultStdoutMaxLines,
+		StdoutMinLines:    minOutputLines,
+	}.RunCollectedLines(ctx)
+	if err != nil {
+		return uuid.Nil, err
+	}
 
-	invalidOutputErr := errors.New("invalid command output text format")
+	invalidOutputErr := fmt.Errorf("%w; invalid output", errs.ErrInvalidSyntax)
 
 	for i, lineBytes := range output {
 		line := string(lineBytes)
@@ -164,21 +161,22 @@ func (s *impl) Status(ctx context.Context, d model.BlockDeviceID) (status model.
 
 	cmdArgs := []string{"status", mapperName}
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:               s.Log(),
-			Name:              cryptsetupCmdName,
-			Args:              cmdArgs,
-			StdoutMaxLines:    maxCommandOutputBuffer,
-			RequiresSuperUser: true,
-		})
-
-	if err = status.FromCryptsetupStatusOutput(output, d); err != nil {
-		return
+	output, err := execext.CmdTextOut{
+		Log:               s.Log(),
+		Name:              cryptsetupCmdName,
+		Args:              cmdArgs,
+		StdoutMaxLines:    execext.DefaultStdoutMaxLines,
+		RequiresSuperUser: true,
+	}.RunCollectedLines(ctx)
+	if err != nil {
+		return model.CryptDeviceStatus{}, err
 	}
 
-	return
+	if err = status.FromCryptsetupStatusOutput(output, d); err != nil {
+		return model.CryptDeviceStatus{}, err
+	}
+
+	return status, nil
 }
 
 func (s *impl) Open(ctx context.Context, p OpenParams) (d model.BlockDeviceID, err error) {
@@ -270,15 +268,12 @@ func (s *impl) open(ctx context.Context, params OpenParams) (model.BlockDeviceID
 	cmdArgs = append(cmdArgs, params.Options.Flags("--")...)
 	cmdArgs = append(cmdArgs, devPath, mapperName)
 
-	_, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:               s.Log(),
-			Name:              cryptsetupCmdName,
-			Args:              cmdArgs,
-			StdoutMaxLines:    maxCommandOutputBuffer,
-			RequiresSuperUser: true,
-		})
+	err := execext.CmdDiscardOut{
+		Log:               s.Log(),
+		Name:              cryptsetupCmdName,
+		Args:              cmdArgs,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -328,17 +323,12 @@ func (s *impl) formatUsingBase(ctx context.Context, params FormatParamsBase) (er
 
 	s.Log().Info(ctx).Msgf("start of LUKS device formatting; command args: %s", strings.Join(cmdArgs, " "))
 
-	_, err = osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:               s.Log(),
-			Name:              cryptsetupCmdName,
-			Args:              cmdArgs,
-			StdoutMaxLines:    maxCommandOutputBuffer,
-			RequiresSuperUser: true,
-		})
-
-	return
+	return execext.CmdDiscardOut{
+		Log:               s.Log(),
+		Name:              cryptsetupCmdName,
+		Args:              cmdArgs,
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
 func New(opts ...OptionFn) (_ Cryptsetup, err error) {

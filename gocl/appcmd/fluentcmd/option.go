@@ -25,7 +25,7 @@ var _ CmdGenerator = OptionFn[noConf](nil)
 // CLI option sets presets for this command appropriated for command line interface utility:
 //
 //   - default configuration variant = [startconf.ConfVariantUserProfile]
-//   - default log attribute inclusion = [attrname.AccessLog], [attrname.ConfVariant], [attrname.DateTime], [attrname.Dt], [attrname.Err], [attrname.Error], [attrname.LogOrigin], [attrname.LogScope], [attrname.Message], [attrname.RPCMethod]
+//   - default log attribute inclusion = [attrname.AccessLog], [attrname.ConfVariant], [attrname.CorrelationID], [attrname.DateTime], [attrname.Dt], [attrname.Err], [attrname.Error], [attrname.LocalCorrelationID], [attrname.LogOrigin], [attrname.LogScope], [attrname.Message], [attrname.OSExecCmd], [attrname.RPCMethod]
 //   - default log format = [logext.FormatLogfmt]
 //   - default log level = [level.Warn]
 //   - default diagnostics endpoint disabled = [true]
@@ -40,13 +40,16 @@ func (o OptionFn[TConf]) CLI() OptionFn[TConf] {
 			defLogAttributeInclusion(
 				string(attrname.AccessLog)+
 					comma+string(attrname.ConfVariant)+
+					comma+string(attrname.CorrelationID)+
 					comma+string(attrname.DateTime)+
 					comma+string(attrname.Dt)+
 					comma+string(attrname.Err)+
 					comma+string(attrname.Error)+
+					comma+string(attrname.LocalCorrelationID)+
 					comma+string(attrname.LogOrigin)+
 					comma+string(attrname.LogScope)+
 					comma+string(attrname.Message)+
+					comma+string(attrname.OSExecCmd)+
 					comma+string(attrname.RPCMethod)).
 			defLogFormat(logext.FormatLogfmt).
 			defLogLevel(level.Warn).

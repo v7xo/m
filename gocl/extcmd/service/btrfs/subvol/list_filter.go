@@ -5,8 +5,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 )
 
@@ -23,7 +21,7 @@ func (v ListFilter) fn() func(Summary) bool {
 		if len(v.UUID) == 0 {
 			uuidFn = func(Summary) bool { return false }
 		} else {
-			m := make(map[uuid.UUID]struct{}, len(v.UUID))
+			m := make(map[uuidext.UUID]struct{}, len(v.UUID))
 
 			for i := range len(v.UUID) {
 				m[v.UUID[i]] = struct{}{}

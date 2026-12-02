@@ -12,6 +12,7 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/grpc/md"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 )
 
 type impl struct {
@@ -51,16 +52,17 @@ func (s *impl) unary(ctx context.Context, req any, opInfo *grpc.UnaryServerInfo,
 	return handler(ctx, req)
 }
 
-func New(opts ...OptionFn) (grpc.UnaryServerInterceptor, error) {
-	const errMsgTemplate = "failed to create instance of gRPC context enrichment unary interceptor (middleware); err: %w"
+func New(opts ...OptionFn) (_ grpc.UnaryServerInterceptor, err error) {
+	defer func() {
+		if err != nil {
+			err = fmt.Errorf("failed to create a new instance of '%s'; %w", typestring.TypeStringFor[impl](), err)
+		}
+	}()
 
-	res := &impl{
-		enabled: true,
-	}
+	res := &impl{enabled: true}
 
-	err := fopt.Apply(res, opts...)
-	if err != nil {
-		return nil, fmt.Errorf(errMsgTemplate, err)
+	if err = fopt.Apply(res, opts...); err != nil {
+		return nil, err
 	}
 
 	return res.unary, nil

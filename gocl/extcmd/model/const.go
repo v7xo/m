@@ -1,3 +1,5 @@
 package model
 
-const DefaultCommandOutputLines = 1048576
+import "rn.m.vo7.io/vo7io/m/gocl/misc/execext"
+
+const DefaultCmdOutMaxLines = execext.DefaultStdoutMaxLines

@@ -101,7 +101,7 @@ func OpenFileSize(ctx context.Context, n string, requiredSize int64, rewrite boo
 		}()
 	}
 
-	bs := min(ioext.DefaultApplicationBufferSize, requiredSize)
+	bs := min(ioext.DefaultBufSize, requiredSize)
 	b := make([]byte, bs)
 
 	for requiredSize > 0 {

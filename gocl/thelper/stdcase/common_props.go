@@ -34,8 +34,6 @@ type CommonProps struct {
 func (tc CommonProps) controlFlow(t *testing.T, parallel bool) {
 	t.Helper()
 
-	t.Helper()
-
 	if envext.DebugTest() {
 		switch {
 		case tc.OmitOnDebug:
@@ -82,10 +80,11 @@ func (tc CommonProps) Pre(t *testing.T) context.Context {
 func (CommonProps) context(t *testing.T) context.Context {
 	t.Helper()
 
-	shutdownCtx, _ := contextext.TrySetAppShutdownAsTerm()
-	require.NotNil(t, shutdownCtx, "unexpected nil context")
+	shutdown, shutdownSig := contextext.TrySetAppShutdownAsTerm()
+	require.NotNil(t, shutdown, "unexpected nil context")
+	require.NotNil(t, shutdownSig, "unexpected nil context signal function")
 
-	res := context.WithValue(shutdownCtx, contextext.KeyGoTestName, t.Name())
+	res := context.WithValue(shutdown, contextext.KeyGoTestName, t.Name())
 	res, canc := context.WithCancel(res)
 
 	t.Cleanup(canc)

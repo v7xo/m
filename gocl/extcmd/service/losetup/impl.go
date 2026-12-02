@@ -9,6 +9,7 @@ import (
 	"os"
 
 	modl "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
@@ -33,17 +34,12 @@ func (s *impl) Detach(ctx context.Context, n string) (err error) {
 		return errors.New("empty device name specified")
 	}
 
-	_, err = osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:               s.Log(),
-			Name:              "losetup",
-			Args:              []string{"-d", n},
-			StdoutMaxLines:    1,
-			RequiresSuperUser: true,
-		})
-
-	return
+	return execext.CmdDiscardOut{
+		Log:               s.Log(),
+		Name:              "losetup",
+		Args:              []string{"-d", n},
+		RequiresSuperUser: true,
+	}.Run(ctx)
 }
 
 func (s *impl) New(ctx context.Context, p NewParams) (res modl.LoopDeviceInfo, err error) {
@@ -101,17 +97,12 @@ func (s *impl) List(ctx context.Context) (res modl.LoopDeviceInfoList, err error
 		}
 	}()
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:  s.Log(),
-			Name: "losetup",
-			Args: []string{
-				"--list",
-				"--json",
-			},
-			StdoutMaxLines: modl.DefaultCommandOutputLines,
-		})
+	output, err := execext.CmdTextOut{
+		Args:           []string{"--list", "--json"},
+		Log:            s.Log(),
+		Name:           "losetup",
+		StdoutMaxLines: execext.DefaultStdoutMaxLines,
+	}.RunCollectedLines(ctx)
 	if err != nil {
 		return
 	}
@@ -160,19 +151,13 @@ func (s *impl) attachUsingRegularFileParams(ctx context.Context, newParams *NewP
 		backingFileName = attachParams.BackingFile
 	}
 
-	output, err := osutil.ExecTextOutput(
-		ctx,
-		osutil.ExecParamsTextOutput{
-			Log:  s.Log(),
-			Name: "losetup",
-			Args: []string{
-				"--find",
-				"--show",
-				backingFileName,
-			},
-			StdoutMaxLines:    1,
-			RequiresSuperUser: true,
-		})
+	output, err := execext.CmdTextOut{
+		Args:              []string{"--find", "--show", backingFileName},
+		Log:               s.Log(),
+		Name:              "losetup",
+		RequiresSuperUser: true,
+		StdoutMaxLines:    1,
+	}.RunCollectedLines(ctx)
 	if err != nil {
 		return
 	} else if len(output) == 0 {

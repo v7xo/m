@@ -1,8 +1,8 @@
 package ioext
 
 const (
-	DefaultApplicationBufferSize int64 = 4194304 * 4 // 16 MB
-	DefaultIOBufferSize          int64 = 4096
+	DefaultBufSize   int64 = 4194304 * 4 // 16 MB
+	DefaultIOBufSize int64 = 4096
 
-	chunkerLogScope = "cl_io_chunker"
+	chunkerLogScope = "gocl_ioext_chunker"
 )

@@ -6,18 +6,18 @@ import (
 
 	"rn.m.vo7.io/vo7io/m/gocl/appmeta/info"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
 //nolint:gochecknoglobals
 var (
 	appCmdInfoGaugeVec = promauto.
-				With(prommetric.DefaultRegistrer()).
+				With(prometric.DefaultRegistrer()).
 				NewGaugeVec(
 			prometheus.GaugeOpts{
-				Namespace: prommetric.MetricsNamespaceName(true),
-				Subsystem: prommetric.CLMetricsSubsystemName("app"),
+				Namespace: prometric.MetricsNamespaceName(true),
+				Subsystem: prometric.CLMetricsSubsystemName("app"),
 				Name:      "cmd_info",
 				Help:      "build info about running Go app command",
 			},
@@ -28,11 +28,11 @@ var (
 			})
 
 	appCmdExitStatusGaugeVec = promauto.
-					With(prommetric.DefaultRegistrer()).
+					With(prometric.DefaultRegistrer()).
 					NewGaugeVec(
 			prometheus.GaugeOpts{
-				Namespace: prommetric.MetricsNamespaceName(true),
-				Subsystem: prommetric.CLMetricsSubsystemName("app"),
+				Namespace: prometric.MetricsNamespaceName(true),
+				Subsystem: prometric.CLMetricsSubsystemName("app"),
 				Name:      "cmd_exit_status",
 				Help:      "indicates Go app command exit status",
 			},

@@ -12,13 +12,13 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/status/clerr"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/gocl/status/level"
-	opst "rn.m.vo7.io/vo7io/m/gocl/status/opstatus"
-	clhlp "rn.m.vo7.io/vo7io/m/gocl/thelper"
+	"rn.m.vo7.io/vo7io/m/gocl/status/opstatus"
+	"rn.m.vo7.io/vo7io/m/gocl/thelper"
 	"rn.m.vo7.io/vo7io/m/gocl/thelper/stdcase"
 )
 
 func Test_Wrap(t *testing.T) {
-	clhlp.Pre(t)
+	thelper.Pre(t)
 
 	type testCase struct {
 		Chain      error
@@ -26,22 +26,20 @@ func Test_Wrap(t *testing.T) {
 
 		ExpectedErrorString string
 		ExpectedLevel       level.Name
-		ExpectedOpStatus    opst.Name
+		ExpectedOpStatus    opstatus.Name
 		stdcase.CommonProps
 		ExpectedIsOpResult bool
 	}
 
 	const (
-		existingErr1Msg   = "error1"
-		existingPlfErrMsg = "error2"
+		existingErr1Msg  = "error1"
+		existingCLErrMsg = "error2"
 	)
 
 	var (
-		existingErr1   = errors.New(existingErr1Msg)
-		existingPlfErr = clerr.ErrStatusLevelf(opst.NotFound, level.Debug, existingPlfErrMsg)
+		existingErr1  = errors.New(existingErr1Msg)
+		existingCLErr = clerr.ErrStatusLevelf(opstatus.NotFound, level.Debug, existingCLErrMsg)
 	)
-
-	_ = existingPlfErr
 
 	cases := map[string]testCase{
 		"case00: declared error wrapped with CL error": {
@@ -53,7 +51,7 @@ func Test_Wrap(t *testing.T) {
 			IsOpTarget: existingErr1,
 
 			ExpectedIsOpResult:  true,
-			ExpectedOpStatus:    opst.Fail,
+			ExpectedOpStatus:    opstatus.Fail,
 			ExpectedLevel:       level.Error,
 			ExpectedErrorString: existingErr1Msg,
 		},
@@ -62,65 +60,65 @@ func Test_Wrap(t *testing.T) {
 				OmitOnDebug: false,
 			},
 
-			Chain:      clerr.Wrap(existingErr1).WithStatusLevel(opst.IdempotencyViolation, level.Warn),
+			Chain:      clerr.Wrap(existingErr1).WithStatusLevel(opstatus.IdempotencyViolation, level.Warn),
 			IsOpTarget: existingErr1,
 
 			ExpectedIsOpResult:  true,
-			ExpectedOpStatus:    opst.IdempotencyViolation,
+			ExpectedOpStatus:    opstatus.IdempotencyViolation,
 			ExpectedLevel:       level.Warn,
-			ExpectedErrorString: fmt.Sprintf("[ %s %s ] %s", level.Warn, opst.IdempotencyViolation, existingErr1Msg),
+			ExpectedErrorString: fmt.Sprintf("[ %s %s ] %s", level.Warn, opstatus.IdempotencyViolation, existingErr1Msg),
 		},
 		"case02: wrapping with standard fmt.Errorf": {
 			CommonProps: stdcase.CommonProps{
 				OmitOnDebug: false,
 			},
 
-			Chain:      fmt.Errorf("some wrapping text; err: %w", clerr.Wrap(existingErr1).WithLevel(level.Warn)),
+			Chain:      fmt.Errorf("some wrapping text; %w", clerr.Wrap(existingErr1).WithLevel(level.Warn)),
 			IsOpTarget: existingErr1,
 
 			ExpectedIsOpResult:  true,
-			ExpectedOpStatus:    opst.Fail,
+			ExpectedOpStatus:    opstatus.Fail,
 			ExpectedLevel:       level.Warn,
-			ExpectedErrorString: fmt.Sprintf("some wrapping text; err: [ %s %s ] %s", level.Warn, opst.Fail, existingErr1Msg),
+			ExpectedErrorString: fmt.Sprintf("some wrapping text; [ %s %s ] %s", level.Warn, opstatus.Fail, existingErr1Msg),
 		},
 		"case03: wrapping with standard fmt.Errorf + change status": {
 			CommonProps: stdcase.CommonProps{
 				OmitOnDebug: false,
 			},
 
-			Chain:      fmt.Errorf("some wrapping text; err: %w", clerr.Errf("unexpected error; foo: %d; err: %w", 10, existingErr1).WithStatus(opst.Cancel)),
+			Chain:      fmt.Errorf("some wrapping text; %w", clerr.Errf("unexpected error; foo: %d; %w", 10, existingErr1).WithStatus(opstatus.Cancel)),
 			IsOpTarget: existingErr1,
 
 			ExpectedIsOpResult:  true,
-			ExpectedOpStatus:    opst.Cancel,
+			ExpectedOpStatus:    opstatus.Cancel,
 			ExpectedLevel:       level.Error,
-			ExpectedErrorString: fmt.Sprintf("some wrapping text; err: [ %s %s ] unexpected error; foo: 10; err: %s", level.Error, opst.Cancel, existingErr1Msg),
+			ExpectedErrorString: fmt.Sprintf("some wrapping text; [ %s %s ] unexpected error; foo: 10; %s", level.Error, opstatus.Cancel, existingErr1Msg),
 		},
 		"case04: existing CL error": {
 			CommonProps: stdcase.CommonProps{
 				OmitOnDebug: false,
 			},
 
-			Chain:      existingPlfErr,
-			IsOpTarget: existingPlfErr,
+			Chain:      existingCLErr,
+			IsOpTarget: existingCLErr,
 
 			ExpectedIsOpResult:  true,
-			ExpectedOpStatus:    opst.NotFound,
+			ExpectedOpStatus:    opstatus.NotFound,
 			ExpectedLevel:       level.Debug,
-			ExpectedErrorString: fmt.Sprintf("[ %s %s ] %s", level.Debug, opst.NotFound, existingPlfErrMsg),
+			ExpectedErrorString: fmt.Sprintf("[ %s %s ] %s", level.Debug, opstatus.NotFound, existingCLErrMsg),
 		},
 		"case05: declared CL error wrapped with new CL error": {
 			CommonProps: stdcase.CommonProps{
 				OmitOnDebug: false,
 			},
 
-			Chain:      clerr.WrapStatus(opst.IdempotencyViolation, existingPlfErr).WithLevel(level.Error),
-			IsOpTarget: existingPlfErr,
+			Chain:      clerr.WrapStatus(opstatus.IdempotencyViolation, existingCLErr).WithLevel(level.Error),
+			IsOpTarget: existingCLErr,
 
 			ExpectedIsOpResult:  true,
-			ExpectedOpStatus:    opst.IdempotencyViolation,
+			ExpectedOpStatus:    opstatus.IdempotencyViolation,
 			ExpectedLevel:       level.Error,
-			ExpectedErrorString: fmt.Sprintf("[ %s %s ] %s", level.Error, opst.IdempotencyViolation, existingPlfErr.Error()),
+			ExpectedErrorString: fmt.Sprintf("[ %s %s ] %s", level.Error, opstatus.IdempotencyViolation, existingCLErr.Error()),
 		},
 	}
 

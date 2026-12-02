@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
-	"rn.m.vo7.io/vo7io/m/gocl/diag/prommetric"
+	"rn.m.vo7.io/vo7io/m/gocl/diag/prometric"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
@@ -150,9 +150,9 @@ func (v *HTTPRequestSecondsData) Observe(durationSecs float64) {
 }
 
 var (
-	HTTPRetryableRequestSeconds = prommetric.MustNewHistogramVec(
+	HTTPRetryableRequestSeconds = prometric.MustNewHistogramVec(
 		false,
-		prommetric.CLMetricsSubsystemName("http_client"),
+		prometric.CLMetricsSubsystemName("http_client"),
 		"retryable_request_seconds2",
 		"indicates the count/duration of HTTP request issued by specified client; duration accumulates also time of retries, if any",
 		[]string{
@@ -168,9 +168,9 @@ var (
 		},
 	)
 
-	HTTPRequestSeconds = prommetric.MustNewHistogramVec(
+	HTTPRequestSeconds = prometric.MustNewHistogramVec(
 		false,
-		prommetric.CLMetricsSubsystemName("http_client"),
+		prometric.CLMetricsSubsystemName("http_client"),
 		"request_seconds2",
 		"indicates the count/duration of HTTP request issued by specified client",
 		[]string{
