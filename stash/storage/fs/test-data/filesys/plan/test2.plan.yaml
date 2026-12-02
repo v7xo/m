@@ -1,0 +1,48 @@
+---
+schema_version: "0.0.1"
+description: |-
+  backup plan 'test02'.
+is_disabled: false
+uuid: "00000000-beef-feed-cafe-000000000002"
+blueprint:
+  .type: "stash/blueprint/beta"
+  .data:
+    driver:
+      origin_discoverer: "btrfs"
+      replicator: "btrfs"
+      retention_applier: "btrfs"
+      snapshot_discoverer: "btrfs"
+      snapshotter: "btrfs"
+    origin:
+      name_id: "foo"
+      description: "foo origin"
+      target:
+        .type: "gocl/slocator/btrfs_subvol"
+        .data:
+          selector: "li:ws-develop,ws-dossier"
+          include_snapshot: false
+      backend:
+        - name_id: "backend1"
+          description: "this is backend1"
+          target:
+            .type: "gocl/slocator/fs"
+            .data:
+              mounted:
+                file_system_type_code:
+                  - "btrfs"
+                target:
+                  - "/"
+    parallelism: -1
+    snapshot:
+      retention_policy:
+        .type: "stash/retention_policy/minimal"
+        .data:
+          count: 8
+          is_disabled: false
+      storage:
+        name_id: "snapshots"
+        description: "snapshots storage directory"
+        target:
+          .type: "gocl/slocator/file"
+          .data:
+            path: "snapshotsx/"

@@ -1,0 +1,12 @@
+---
+schema_version: "0.0.1"
+description: |-
+  exported storage 'storage-x'.
+is_disabled: true
+uuid: "10000000-beef-feed-cafe-000000000001"
+storage_locator:
+  name_id: "loc"
+  target:
+    .type: "gocl/slocator/block_device"
+    .data:
+      selector: "li:/dev/sda1,/dev/sdb1"

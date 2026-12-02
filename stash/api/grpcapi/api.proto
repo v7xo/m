@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package v7xo.kili.stash.api;
+
+import "google/protobuf/wrappers.proto";
+import "v7xo/protobuf/echo.proto";
+import "v7xo/protobuf/uuid.proto";
+
+option go_package = "rn.m.vo7.io/vo7io/m/stash/api/grpcapi";
+
+// **********************************************************************************************************************************
+// **********************************************************************************************************************************
+// **********************************************************************************************************************************
+
+// Exported storage service.
+service ExportedStorageService {
+  // Echo request/response.
+  rpc EchoV1(protobuf.EchoV1Request) returns (protobuf.EchoV1Response);
+
+  // Returns list of exported storages.
+  rpc ExportedStorageList(ExportedStorageListRequest) returns (ExportedStorageListResponse);
+
+  // Opens exported storage.
+  rpc ExportedStorageOpen(ExportedStorageOpenRequest) returns (ExportedStorageOpenResponse);
+
+  // Closes exported storage.
+  rpc ExportedStorageClose(ExportedStorageCloseRequest) returns (ExportedStorageCloseResponse);
+}
+
+// Request message for operation ExportedStorageList.
+message ExportedStorageListRequest {
+}
+
+// Reponse message for operation ExportedStorageList.
+message ExportedStorageListResponse {
+
+}
+
+//
+message ExportedStorageOpenRequest{
+  // Name ID of storage.
+  string name_id = 1;
+}
+
+//
+message ExportedStorageOpenResponse{
+}
+
+//
+message ExportedStorageCloseRequest{
+  // Name ID of storage.
+  string name_id = 1;
+}
+
+//
+message ExportedStorageCloseResponse{
+}
+
+// **********************************************************************************************************************************
+// **********************************************************************************************************************************
+// **********************************************************************************************************************************
+
+// Plan service.
+service PlanService {
+  // Echo request/response.
+  rpc EchoV1(protobuf.EchoV1Request) returns (protobuf.EchoV1Response);
+
+  // Returns list of exported storages.
+  rpc Run(PlanRunRequest) returns (stream PlanRunEvent);
+
+  // Returns list of plans in brief form.
+  rpc BriefList(PlanBriefListRequest) returns (PlanBriefListResponse);
+}
+
+// Request message to run plan.
+message PlanRunRequest {
+  // Indicates whether to run in 'dry run' mode.
+  //
+  // Such mode assumes that no any write opeations on storage will be performed (no new snapshot, no snapshot/replica deletion, etc)
+  google.protobuf.BoolValue dry_run = 1;
+
+  // Indicates whether to acquire lock before run the plan.
+  google.protobuf.BoolValue not_acquire_lock = 2;
+
+  // Name ID of plan to run.
+  string name_id = 3;
+
+  // Any text to be added to run report.
+  string comment = 4;
+
+  // Special identifier of this run session.
+  //
+  // Identifier will be used as part of name of snapshot being created.
+  string run_id = 5;
+
+  // Version (e-tag) of plan (base64 format).
+  //
+  // If not specified then current version will be used.
+  // Used to ensure miss of changes in plan on start to run
+  bytes etag = 6;
+}
+
+// Event describing the status of plan run process.
+message PlanRunEvent {
+}
+
+// Request message to list plans in brief form.
+message PlanBriefListRequest{
+}
+
+// Response message of listing the plans in brief form.
+message PlanBriefListResponse{
+  // Items.
+  repeated PlanBrief items = 1;
+}
+
+// Minimal info about plan: UUID, NameID, etc.
+message PlanBrief {
+  // Name ID.
+  string name_id = 1;
+
+  // UUID.
+  protobuf.UUIDV1 uuid = 2;
+
+  // E-tag (version).
+  bytes etag = 3;
+
+  // Indicates whether plan is disabled.
+  bool is_disabled = 4;
+}

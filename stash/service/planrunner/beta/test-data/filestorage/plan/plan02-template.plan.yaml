@@ -1,0 +1,108 @@
+---
+schema_version: "0.0.1"
+description: |-
+  backup plan 'plan01'.
+is_disabled: false
+uuid: "00000000-beef-feed-cafe-000000000001"
+blueprint:
+  .type: "stash/blueprint/beta"
+  .data:
+    parallelism: 1
+    driver:
+      origin_discoverer: "stash_btrfs"
+      replicator: "stash_btrfs"
+      retention_applier: "stash_btrfs"
+      snapshot_discoverer: "stash_btrfs"
+      snapshotter: "stash_btrfs"
+    origin:
+      name_id: "origin"
+      description: ~
+      target:
+        .type: "gocl/slocator/btrfs_subvol"
+        .data:
+          selector: "re:^(subvol_[a-d])$"
+          include_snapshot: false
+      backend:
+        - name_id: "origin-btrfs"
+          description: ~
+          target:
+            .type: "gocl/slocator/fs"
+            .data:
+              mounted:
+                file_system_type_code:
+                  - "btrfs"
+                file_system_uuid:
+                  - "{{- .OriginMount.MakeParams.UUID.String -}}"
+                options_all: "subvolid=5"
+    snapshot:
+      retention_policy:
+        .type: "stash/retention_policy/minimal"
+        .data:
+          count: 3
+          is_disabled: false
+      storage:
+        name_id: "snapshot"
+        description: ~
+        target:
+          .type: "gocl/slocator/file"
+          .data:
+            path: "snapshot/"
+            make_dir: true
+        backend:
+          - name_id: "origin-btrfs"
+            description: ~
+            target:
+              .type: "gocl/slocator/fs"
+              .data:
+                mounted:
+                  file_system_type_code:
+                    - "btrfs"
+                  file_system_uuid:
+                    - "{{- .OriginMount.MakeParams.UUID.String -}}"
+                  options_all: "subvolid=5"
+    replications:
+      replicationA:
+        is_disabled: false
+        spec:
+          retention_policy:
+            .type: "stash/retention_policy/minimal"
+            .data:
+              count: 4
+              is_disabled: false
+          storage:
+            name_id: "replicas-a"
+            description: ~
+            target:
+              .type: "gocl/slocator/file"
+              .data:
+                make_dir: true
+                path: "replicas-a/"
+                required_mount:
+                  file_system_type_code:
+                    - "btrfs"
+                  file_system_uuid:
+                    - "{{- .ReplBtrfsMake.MakeParams.UUID.String -}}"
+            backend:
+              - name_id: "btrfs"
+                target:
+                  .type: "gocl/slocator/fs"
+                  .data:
+                    mount:
+                      file_system_type_code: "btrfs"
+                      options: "noexec,noatime,nodev,subvolid=5"
+                      take_target_ownership: true
+                      target: "{{- .ReplMountTarget -}}"
+                backend:
+                  - name: "crypt"
+                    target:
+                      .type: "gocl/slocator/crypt"
+                      .data:
+                        key_file: "{{- .ReplCrypt.FormatParams.KeyFile -}}"
+                        key_slot: ~
+                        mapper_name: ""
+                    backend:
+                      - name: "loop"
+                        target:
+                          .type: "gocl/slocator/loop"
+                          .data:
+                            backing_file: "{{- .ReplCrypt.Backing.BackingFile -}}"
