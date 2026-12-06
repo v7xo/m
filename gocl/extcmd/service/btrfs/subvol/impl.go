@@ -71,7 +71,7 @@ func (s *impl) Receive(ctx context.Context, dest string, r io.Reader) error {
 }
 
 func (s *impl) ByUUID(ctx context.Context, mi extcmd_model.MountInfo, uuid uuidext.UUID) (Summary, error) {
-	list, err := s.ListV2(ctx, mi, ListFilter{UUID: uuidext.List{uuid}})
+	list, err := s.List(ctx, mi, ListFilter{UUID: uuidext.List{uuid}})
 	if err != nil {
 		return Summary{}, err
 	}
@@ -85,10 +85,59 @@ func (s *impl) ByUUID(ctx context.Context, mi extcmd_model.MountInfo, uuid uuide
 	return Summary{}, fmt.Errorf("%w; more than one subvolume match specified UUID '%s'", errs.ErrAmbiguousMatch, uuid)
 }
 
-func (s *impl) ListV2(ctx context.Context, mi extcmd_model.MountInfo, filt ListFilter) (res SummaryList, err error) {
+func (s *impl) ByUUIDListResolve(ctx context.Context, mi extcmd_model.MountInfo, uuid uuidext.List) (res SummaryList, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to list BTRFS subvolumes on mount '%s' using filter '%s'; %w", mi, filt, err)
+			err = fmt.Errorf("failed to resolve BTRFS subvolume UUID list (mount '%s'); %w", mi, err)
+
+			s.Log().Err(ctx, err).Send()
+
+			return
+		}
+
+		s.Log().Trace(ctx).Msgf("succeeded to resolve BTRFS subvolume UUID list (count '%d', mount '%s'), result list contains '%d' items; %w", len(uuid), mi, len(res), err)
+	}()
+
+	if uuid == nil {
+		return nil, nil
+	} else if len(uuid) == 0 {
+		return SummaryList{}, nil
+	}
+
+	list, err := s.listSubvolumes(ctx, mi)
+	if err != nil {
+		return nil, err
+	}
+
+	list.SortByUUID()
+	uuid.Sort(false)
+
+	res = make(SummaryList, len(uuid))
+
+	var prevUUID uuidext.UUID
+
+	for i := range len(uuid) {
+		if i != 0 && uuid[i] == prevUUID {
+			res[i] = res[i-1]
+
+			continue
+		}
+
+		x, ok := list.BinarySearchByUUID(uuid[i])
+		if !ok {
+			return nil, fmt.Errorf("%w; no subvolume found by UUID '%s'", errs.ErrNotFound, uuid[i])
+		}
+
+		res[i], prevUUID = list[x], uuid[i]
+	}
+
+	return res, nil
+}
+
+func (s *impl) List(ctx context.Context, mi extcmd_model.MountInfo, filt ListFilter) (res SummaryList, err error) {
+	defer func() {
+		if err != nil {
+			err = fmt.Errorf("failed to list BTRFS subvolumes using filter '%s'; %w", filt, err)
 
 			s.Log().Err(ctx, err).Send()
 
@@ -116,14 +165,6 @@ func (s *impl) ListV2(ctx context.Context, mi extcmd_model.MountInfo, filt ListF
 	}
 
 	return
-}
-
-func (s *impl) List(ctx context.Context, mi extcmd_model.MountInfo, excludeCreatedAsSnapshot bool) (SummaryList, error) {
-	if excludeCreatedAsSnapshot {
-		return s.ListV2(ctx, mi, ListFilter{IsSnapshot: new(false)})
-	}
-
-	return s.ListV2(ctx, mi, ListFilter{})
 }
 
 func (s *impl) ByDirList(ctx context.Context, dir string) (res SummaryList, err error) {
@@ -167,7 +208,7 @@ func (s *impl) ByDirList(ctx context.Context, dir string) (res SummaryList, err 
 	return s.listSubvolumes(ctx, mi)
 }
 
-func (s *impl) SnapshotV2(ctx context.Context, subvol, dest string) (_ Summary, err error) {
+func (s *impl) Snapshot(ctx context.Context, subvol, dest string) (_ Summary, err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to make a snapshot of BTRFS subvolume '%s' into '%s'; %w", subvol, dest, err)
@@ -439,7 +480,17 @@ func (s *impl) showSubvolume(ctx context.Context, id *int64, path string) (res S
 	return res, nil
 }
 
-func (s *impl) listSubvolumes(ctx context.Context, mi extcmd_model.MountInfo) (SummaryList, error) {
+func (s *impl) listSubvolumes(ctx context.Context, mi extcmd_model.MountInfo) (_ SummaryList, err error) {
+	defer func() {
+		if err != nil {
+			err = fmt.Errorf("failed to list BTRFS subvolumes on mount '%s'; %w", mi, err)
+
+			s.Log().Err(ctx, err).Send()
+
+			return
+		}
+	}()
+
 	if !mi.FileSystemType.IsBtrfs() {
 		return nil, fmt.Errorf("specified mount info object '%s' not represents BTRFS file system", mi)
 	}

@@ -67,7 +67,7 @@ func BtrfsSubvolResolver(subvol subvolpkg.Subvol) ResolverFn {
 			listFilt.IsSnapshot = new(false)
 		}
 
-		sumuries, err := subvol.ListV2(ctx, mi, listFilt)
+		subvols, err := subvol.List(ctx, mi, listFilt)
 		if err != nil {
 			return ConnBackend{}, err
 		}
@@ -159,23 +159,23 @@ func BtrfsSubvolResolver(subvol subvolpkg.Subvol) ResolverFn {
 		}
 
 		i := 0
-		for i < len(sumuries) {
-			if resultFilt(sumuries[i]) {
+		for i < len(subvols) {
+			if resultFilt(subvols[i]) {
 				i++
 
 				continue
 			}
 
-			sumuries = slices.Delete(sumuries, i, i+1)
+			subvols = slices.Delete(subvols, i, i+1)
 		}
 
-		if len(sumuries) == 0 {
+		if len(subvols) == 0 {
 			return ConnBackend{}, fmt.Errorf("%w; no matched BTRFS subvolumes found on mount '%s'", errs.ErrNotFound, mi)
 		}
 
 		return NewConnBackend(
 				l,
-				TargetBtrfsSubvols{Subvols: sumuries, L: l, B: downward.Target()},
+				TargetBtrfsSubvols{Subvols: subvols, L: l, B: downward.Target()},
 				func(ctx context.Context) error { return nil }),
 			nil
 	}

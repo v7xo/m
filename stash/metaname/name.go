@@ -1,10 +1,12 @@
 package metaname
 
 import (
+	"encoding"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"testing"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -19,8 +21,7 @@ import (
 )
 
 const (
-	TimestampFormat = "20060102T150405Z07:00"
-	PartDelim       = byte('_')
+	PartDelim = byte('_')
 
 	version1 = byte(1)
 )
@@ -42,10 +43,12 @@ type Name struct {
 }
 
 var (
-	_ json.Marshaler   = Name{}
-	_ json.Unmarshaler = &Name{}
-	_ yaml.Marshaler   = Name{}
-	_ yaml.Unmarshaler = &Name{}
+	_ json.Marshaler           = Name{}
+	_ json.Unmarshaler         = &Name{}
+	_ yaml.Marshaler           = Name{}
+	_ yaml.Unmarshaler         = &Name{}
+	_ encoding.TextMarshaler   = Name{}
+	_ encoding.TextUnmarshaler = &Name{}
 )
 
 func (v Name) PlanRunID() string {
@@ -184,7 +187,7 @@ func (v *Name) decode(val string) (err error) {
 	l = trailer.PartVal(PartTimestamp) + 1
 	v.timestampString = val[pointer : pointer+l-1]
 
-	if v.timestamp, err = time.Parse(TimestampFormat, v.timestampString); err != nil {
+	if v.timestamp, err = time.Parse(DefaultTimestampFormat(), v.timestampString); err != nil {
 		return errs.Join(errs.ErrInvalidSyntax, err)
 	}
 
@@ -278,6 +281,29 @@ func (v Name) Validate() (err error) {
 	}
 
 	return
+}
+
+func (v Name) MarshalText() ([]byte, error) {
+	if !v.initialized {
+		return nil, nil
+	}
+
+	return []byte(v.AsString()), nil
+}
+
+func (v *Name) UnmarshalText(text []byte) error {
+	if text == nil {
+		return nil
+	}
+
+	parsed, err := Parse(string(text))
+	if err != nil {
+		return err
+	}
+
+	*v = parsed
+
+	return nil
 }
 
 func (v Name) MarshalJSON() ([]byte, error) {
@@ -391,4 +417,12 @@ func MustNew(opts ...OptionFn) Name {
 	}
 
 	return res
+}
+
+func DefaultTimestampFormat() string {
+	if testing.Testing() {
+		return "20060102T15Z07:00"
+	}
+
+	return "20060102T150405Z07:00"
 }

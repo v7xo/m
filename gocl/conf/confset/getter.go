@@ -11,7 +11,7 @@ import (
 
 type ConfGetter struct{ set *set }
 
-func (c ConfGetter) Require[T flenv.Conf]() (T, error) {
+func (c ConfGetter) Get[T flenv.Conf]() (T, error) {
 	var (
 		zero T
 		typ  = reflect.TypeFor[T]()
@@ -34,8 +34,8 @@ func (c ConfGetter) Require[T flenv.Conf]() (T, error) {
 	}
 }
 
-func (c ConfGetter) MustRequire[T flenv.Conf]() T {
-	res, err := c.Require[T]()
+func (c ConfGetter) MustGet[T flenv.Conf]() T {
+	res, err := c.Get[T]()
 	if err != nil {
 		panic(err)
 	}

@@ -13,6 +13,7 @@ import (
 
 	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/mapsext"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/slicesext"
 )
 
 type (
@@ -34,7 +35,7 @@ func (v ChangeSetID) String() string { return string(v) }
 var changeSetCounter = &atomic.Int32{}
 
 // nolint:gosec,revive,mnd
-func GenerateChangeSets(t *testing.T, count int, originItemsNames map[string]struct{}) iter.Seq[ChangeSet] {
+func GenerateChangeSets(t *testing.T, count int, originItemsNamesUniq map[string]struct{}) iter.Seq[ChangeSet] {
 	t.Helper()
 
 	filePaths := []string{
@@ -58,28 +59,30 @@ func GenerateChangeSets(t *testing.T, count int, originItemsNames map[string]str
 	return func(yield func(ChangeSet) bool) {
 		t.Helper()
 
-		if count == 0 || len(originItemsNames) == 0 {
+		if count == 0 || len(originItemsNamesUniq) == 0 {
 			return
 		}
 
-		originItemsNamesSlice := slices.Collect(maps.Keys(originItemsNames))
+		originItems := slices.Collect(maps.Keys(originItemsNamesUniq))
 
 		for range count {
 			set := ChangeSet{ID: ChangeSetID(fmt.Sprintf("changeset%d", changeSetCounter.Add(1)))}
-			originItemsNamesSlice = originItemsNamesSlice[:len(originItemsNames)]
+			originItems = originItems[:len(originItemsNamesUniq)]
+
+			slicesext.Shuf(originItems)
 
 			for range len(filePaths) {
-				var originItemName string
+				var selOriginItem string
 
-				if len(originItemsNamesSlice) != 0 {
-					originItemName = originItemsNamesSlice[len(originItemsNamesSlice)-1]
+				if len(originItems) != 0 {
+					selOriginItem = originItems[len(originItems)-1]
 
-					originItemsNamesSlice = originItemsNamesSlice[:len(originItemsNamesSlice)-1]
+					originItems = originItems[:len(originItems)-1]
 				} else {
-					originItemName = mapsext.MustRandKey(originItemsNames)
+					selOriginItem = mapsext.MustRandKey(originItemsNamesUniq)
 				}
 
-				change := ChangeEntry{OriginItemName: originItemName}
+				change := ChangeEntry{OriginItemName: selOriginItem}
 				filePath := filePaths[rand.IntN(len(filePaths))]
 
 				switch rand.IntN(10) % 2 {
@@ -90,7 +93,7 @@ func GenerateChangeSets(t *testing.T, count int, originItemsNames map[string]str
 						Path: filePath,
 						Size: extcmd_model.DataSize{
 							Unit:       extcmd_model.DataSizeUnitB,
-							UnitAmount: max(rand.Int64N(4096), 1024),
+							UnitAmount: max(rand.Int64N(8192), 2048),
 						},
 					}
 				}
@@ -98,7 +101,7 @@ func GenerateChangeSets(t *testing.T, count int, originItemsNames map[string]str
 				set.Set = append(set.Set, change)
 			}
 
-			require.Empty(t, originItemsNamesSlice, "too much count of origin items to supply next changeset covering all of it")
+			require.Empty(t, originItems, "too much count of origin items to supply the next changeset covering all of it")
 
 			if !yield(set) {
 				break

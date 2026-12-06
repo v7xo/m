@@ -147,7 +147,7 @@ func MountSubvol(t *testing.T, ctx context.Context, s filesystem.FileSystem, sub
 	opts, err := opts.With(model.MountOption().BtrfsSubvol(subvol))
 	require.NoError(t, err, "unexpected error while enriching mount options with specified BTRFS subvolume '%s'", subvol)
 
-	mi, unmount, err := s.MountV2(ctx, source, "", opts)
+	mi, unmount, err := s.MountV2(ctx, source, "", opts, false)
 	require.NoError(t, err, "unexpected error while mounting '%s' (subvol '%s', opts '%s')", source, subvol, opts)
 	require.NotNil(t, unmount, "unexpected nil unmount function as a result of mounting '%s' (subvol '%s', opts '%s')", source, subvol, opts)
 	require.NotEmpty(t, mi.Target, "unexpected empty mount target as a result of mounting '%s' (subvol '%s', opts '%s')", source, subvol, opts)

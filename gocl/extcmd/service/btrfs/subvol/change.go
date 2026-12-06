@@ -209,34 +209,7 @@ func (v Change) String() string {
 
 type ChangeList []Change
 
-func (v ChangeList) String() string {
-	if v == nil {
-		return placeholder.Nil
-	}
-
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(stringsext.FormatInt(len(v)))
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i == 16 {
-			sb.WriteRune(stringsext.TruncateElipsisSym)
-
-			break
-		}
-
-		v[i].writeString(sb)
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v ChangeList) String() string { return stringsext.StringerSlice(v) }
 
 // nolint:gocognit
 func (v *ChangeList) FromBtrfsSubvolumeFindNewOutputReader(in io.Reader, trailerRequired bool) (err error) {

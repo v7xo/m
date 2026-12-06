@@ -12,10 +12,11 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/value/poly"
 )
 
+// nolint:tagalign
 type OpenParams struct {
-	BackingDevice poly.Of[model.BlockDeviceID] `yaml:"backing_device,omitempty"`
-	MapperName    string                       `yaml:"mapper_name,omitempty"`
-	Options       stringsext.KVOpts            `yaml:"options,omitempty"`
+	BackingDevice poly.Of[model.BlockDeviceID] `yaml:"backing_device,omitempty" json:"backing_device,omitzero"`
+	MapperName    string                       `yaml:"mapper_name,omitempty" json:"mapper_name,omitempty"`
+	Options       stringsext.KVOpts            `yaml:"options,omitempty" json:"options,omitzero"`
 }
 
 func (v OpenParams) Validate() (err error) {

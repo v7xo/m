@@ -25,7 +25,6 @@ import (
 	clgrpc "rn.m.vo7.io/vo7io/m/gocl/grpc"
 	"rn.m.vo7.io/vo7io/m/gocl/grpc/mw/contextenrich"
 	"rn.m.vo7.io/vo7io/m/gocl/grpc/mw/metrics"
-	"rn.m.vo7.io/vo7io/m/gocl/http/httpext/server"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
 	clpbreflect "rn.m.vo7.io/vo7io/m/gocl/misc/pbreflect"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
@@ -62,7 +61,7 @@ type impl struct {
 }
 
 // Run implements [appmodule.Module.Name] app module run.
-func (*impl) Name() string { return server.AppModuleName }
+func (*impl) Name() string { return AppModuleName }
 
 // Run implements [appmodule.Module.Run] app module run.
 func (s *impl) Run(ctx context.Context) error { return s.Serve(ctx) }

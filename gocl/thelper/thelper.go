@@ -44,12 +44,12 @@ func CleanupFn(t *testing.T, fn func() error, msgAndArgs ...any) func() {
 		}
 
 		if err := fn(); err != nil {
-			t.Logf("[ERROR] error while executing cleanup func%s; %s", userMsg, err)
+			t.Logf("[ERR] error while executing cleanup func%s; %s", userMsg, err)
 
 			if !t.Failed() {
 				defer func() {
 					if panicErr := errs.PanicErr(recover()); panicErr != nil {
-						t.Logf("[ERROR] error while marking test '%s' as failed; %s", t.Name(), panicErr)
+						t.Logf("[ERR] error while marking test '%s' as failed; %s", t.Name(), panicErr)
 					}
 				}()
 

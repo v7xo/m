@@ -11,10 +11,9 @@ import (
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/ptrof"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder/consts"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 )
-
-type TruncateMode int
 
 //nolint:iotamixing
 const (
@@ -27,6 +26,8 @@ const (
 	TruncateElipsisLen    = len(TruncateElipsis)
 	TruncateDefaultMaxLen = 2048
 )
+
+type TruncateMode int
 
 func Truncate(s string, maxLen int) string {
 	if len(s) <= maxLen {
@@ -248,3 +249,42 @@ func TypeStringOfVal(val any) string { return typestring.TypeStringOfVal(val) }
 func TypeString(typ reflect.Type) string { return typestring.TypeString(typ) }
 
 func EqualFold[T ~string](a, b T) bool { return strings.EqualFold(string(a), string(b)) }
+
+func StringerSlice[S ~[]E, E interface{ String() string }](s S) string {
+	if s == nil {
+		return consts.Nil
+	} else if len(s) == 0 {
+		return consts.Empty
+	}
+
+	const maxCount = 24
+
+	sb := &strings.Builder{}
+
+	sb.WriteByte('[')
+
+	if len(s) > maxCount {
+		sb.WriteString("count: ")
+		sb.WriteString(FormatInt(len(s)))
+	}
+
+	for i := range len(s) {
+		if i == 0 && sb.Len() > 1 {
+			sb.WriteString(", ")
+		} else if i != 0 {
+			sb.WriteString(", ")
+		}
+
+		if i == maxCount {
+			sb.WriteRune(TruncateElipsisSym)
+
+			break
+		}
+
+		sb.WriteString(Stringer(s[i]))
+	}
+
+	sb.WriteByte(']')
+
+	return sb.String()
+}

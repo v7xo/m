@@ -16,9 +16,9 @@ import (
 
 func Test_Plan01(t *testing.T) {
 	var (
-		ctx       = thelper.Pre(t)
-		deps      = beta_thelper.NewDeps(t)
-		allStages = model.StageList{
+		ctx         = thelper.Pre(t)
+		deps        = beta_thelper.NewDeps(t)
+		coverStages = model.StageList{
 			model.StageSnapshot,
 			model.StageSnapshotRetention,
 			model.StageReplication,
@@ -29,7 +29,7 @@ func Test_Plan01(t *testing.T) {
 
 	fixture.Make(t, ctx, deps)
 	latestAppliedChangeSetID := fixture.ApplyNopChanges(t, ctx)
-	fixture.RunPlan(t, ctx, latestAppliedChangeSetID, allStages)
+	fixture.RunPlan(t, ctx, latestAppliedChangeSetID, coverStages)
 
 	var stagesHist []model.StageList
 
@@ -39,7 +39,7 @@ func Test_Plan01(t *testing.T) {
 
 			for i, l := range stagesHist {
 				if i != 0 {
-					sb.WriteString(",\n")
+					sb.WriteByte('\n')
 				}
 
 				sb.WriteString("\t")
@@ -48,18 +48,16 @@ func Test_Plan01(t *testing.T) {
 				sb.WriteString(l.String())
 			}
 
-			t.Logf("\n[INFO] selected stages to run (for debug, diagnostics):\n%s", sb.String())
+			t.Logf("\n[INFO] selected stages to run:\n%s", sb.String())
 		},
 	)
 
-	for range len(fixture.OriginItemsNames) * len(allStages) * fixture.MaxPolicyDefinedRetentionCount {
-		chosenStages := make(model.StageList, 0, max(1, rand.IntN(len(allStages)+1)))
+	for range len(fixture.OriginItemsNames) * len(coverStages) * fixture.MaxPolicyDefinedRetentionCount(t) {
+		chosenStages := make(model.StageList, 0, max(1, rand.IntN(len(coverStages))))
 
 		for range cap(chosenStages) - len(chosenStages) {
-			maxAttemts := len(allStages) * len(allStages)
-
-			for i := maxAttemts; i > 0; i-- {
-				chosenStage := allStages[rand.IntN(len(allStages))]
+			for i := len(coverStages) * len(coverStages); i > 0; i-- {
+				chosenStage := coverStages[rand.IntN(len(coverStages))]
 
 				if slices.Contains(chosenStages, chosenStage) {
 					continue
@@ -73,7 +71,7 @@ func Test_Plan01(t *testing.T) {
 
 		slices.Sort(chosenStages)
 
-		for changeSet := range beta_thelper.GenerateChangeSets(t, rand.IntN(len(fixture.OriginItemsNames)+1), fixture.OriginItemsNames) {
+		for changeSet := range beta_thelper.GenerateChangeSets(t, rand.IntN(len(fixture.OriginItemsNames)), fixture.OriginItemsNames) {
 			fixture.ApplyChanges(t, ctx, changeSet)
 			latestAppliedChangeSetID = changeSet.ID
 		}

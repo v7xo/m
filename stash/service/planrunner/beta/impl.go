@@ -199,15 +199,15 @@ type impl struct {
 }
 
 func (s *impl) RunPlan(ctx context.Context, params planrunner.Params) (reps report.StageReportList) {
-	if !params.RunStages.HasAll(model.StagePost, model.StagePre) {
+	if !params.RunStages.Has(model.StagePost) || !params.RunStages.Has(model.StagePre) {
 		// stages 'Pre' and 'Post' always presented and run.
 		params.RunStages = slices.Clone(params.RunStages)
 
-		if !params.RunStages.HasAll(model.StagePost) {
+		if !params.RunStages.Has(model.StagePost) {
 			params.RunStages = append(params.RunStages, model.StagePost)
 		}
 
-		if !params.RunStages.HasAll(model.StagePre) {
+		if !params.RunStages.Has(model.StagePre) {
 			params.RunStages = append(params.RunStages, model.StagePre)
 		}
 	}
@@ -235,7 +235,7 @@ func (s *impl) RunPlan(ctx context.Context, params planrunner.Params) (reps repo
 	return
 }
 
-func (s *impl) runPlanStage(ctx context.Context, st *RunState, stage model.Stage, reports *report.StageReportList) (nextStage bool) {
+func (s *impl) runPlanStage(ctx context.Context, st *RunState, stage model.Stage, stagesReps *report.StageReportList) (toNextStage bool) {
 	repDets := report.NewDetailColl(st.Params.Progress)
 	rep := &report.Stage{
 		StartTime: s.clock.Now(ctx),
@@ -246,15 +246,18 @@ func (s *impl) runPlanStage(ctx context.Context, st *RunState, stage model.Stage
 	var stageErr error
 
 	defer func() {
-		rep.Err = errs.AsText(errs.Join(rep.Err, stageErr))
+		if stageErr != nil {
+			stageErr = fmt.Errorf("failed to run stage '%s (run ID %s)'; %w", stage, st.RunID, stageErr)
 
-		if rep.Err != nil {
-			s.Log().Err(ctx, rep.Err).Msgf("failed to run stage '%s (run ID %s)'", stage, st.RunID)
+			rep.Err = errs.AsText(stageErr)
+
+			s.Log().Err(ctx, stageErr).Send()
 			repDets.Add(report.NewDetailCommon(s.clock.Now(ctx), fmt.Sprintf("failed to run stage '%s (run ID %s)'", stage, st.RunID), ctx))
 
-			*reports = append(*reports, *rep)
-			nextStage = !stage.IsPre()
+			toNextStage = !stage.IsPre()
 			rep.EndTime = s.clock.Now(ctx)
+
+			*stagesReps = append(*stagesReps, *rep)
 
 			return
 		}
@@ -262,19 +265,24 @@ func (s *impl) runPlanStage(ctx context.Context, st *RunState, stage model.Stage
 		s.Log().Info(ctx).Msgf("succeeded to run stage '%s (run ID %s)'", stage, st.RunID)
 		repDets.Add(report.NewDetailCommon(s.clock.Now(ctx), fmt.Sprintf("succeeded to run stage '%s (run ID %s)'", stage, st.RunID), ctx))
 
-		*reports = append(*reports, *rep)
-		nextStage = true
+		toNextStage = true
 		rep.EndTime = s.clock.Now(ctx)
+
+		*stagesReps = append(*stagesReps, *rep)
 	}()
 
 	runner, ok := s.stageRunners[stage]
 	if !ok {
-		stageErr = errors.New("no stage runner")
+		stageErr = fmt.Errorf("no stage runner registered for stage '%s'", stage)
 
 		return
 	}
 
-	stageErr = runner(ctx, st, rep)
+	func() {
+		defer func() { stageErr = errs.Join(stageErr, errs.PanicErr(recover())) }()
+
+		stageErr = runner(ctx, st, rep)
+	}()
 
 	return
 }
@@ -331,9 +339,8 @@ func New(opts ...OptionFn) (_ planrunner.Runner, err error) {
 		return
 	}
 
-	if !impl.stageOrder.HasAll(model.StagePre, model.StagePost) ||
-		impl.stageOrder[0] != model.StagePre ||
-		impl.stageOrder[len(impl.stageOrder)-1] != model.StagePost {
+	if !impl.stageOrder.Has(model.StagePre) || !impl.stageOrder.Has(model.StagePost) ||
+		impl.stageOrder[0] != model.StagePre || impl.stageOrder[len(impl.stageOrder)-1] != model.StagePost {
 		return nil, fmt.Errorf("stage order must contain mandatory stages '%s' and '%s', first at 0 position and latter at the end of order", model.StagePre, model.StagePost)
 	}
 

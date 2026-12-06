@@ -76,9 +76,9 @@ func (v IP4Block) ToPrefixes() []netip.Prefix {
 }
 
 var (
-	_ = fmtr.DefaultReg().MustRegister[IP4BlockList](fmtr.CodeLinuxAddIPRoute, (&IP4BlockList{}).formatter(fmtr.CodeLinuxAddIPRoute))
-	_ = fmtr.DefaultReg().MustRegister[IP4BlockList](fmtr.CodeWGAllowedIP, (&IP4BlockList{}).formatter(fmtr.CodeWGAllowedIP))
-	_ = fmtr.DefaultReg().MustRegister[IP4BlockList](fmtr.CodeWGConfAllowedIP, (&IP4BlockList{}).formatter(fmtr.CodeWGConfAllowedIP))
+	_ = fmtr.Default().MustRegisterForCode(fmtr.CodeLinuxAddIPRoute, fmtr.Option[IP4BlockList]().F((&IP4BlockList{}).formatter(fmtr.CodeLinuxAddIPRoute)))
+	_ = fmtr.Default().MustRegisterForCode(fmtr.CodeWGAllowedIP, fmtr.Option[IP4BlockList]().F((&IP4BlockList{}).formatter(fmtr.CodeWGAllowedIP)))
+	_ = fmtr.Default().MustRegisterForCode(fmtr.CodeWGConfAllowedIP, fmtr.Option[IP4BlockList]().F((&IP4BlockList{}).formatter(fmtr.CodeWGConfAllowedIP)))
 )
 
 type IP4BlockList []IP4Block

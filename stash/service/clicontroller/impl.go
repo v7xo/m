@@ -1,4 +1,4 @@
-package clictrl
+package clicontroller
 
 import (
 	"context"
@@ -18,6 +18,7 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/ptrof"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
+	"rn.m.vo7.io/vo7io/m/stash/client/stash"
 	"rn.m.vo7.io/vo7io/m/stash/model"
 	"rn.m.vo7.io/vo7io/m/stash/report"
 	"rn.m.vo7.io/vo7io/m/stash/service/planmngr"
@@ -26,39 +27,33 @@ import (
 type impl struct {
 	fopt.LogOpt
 
-	formatters *fmtr.Reg
-	planMngr   planmngr.PlanManager
-	confSet    confset.Set
+	outputFmtrs *fmtr.Set
+	planMngr    planmngr.PlanManager
+	planClient  stash.PlanClient
+	confSet     confset.Set
 }
 
 func (s *impl) List(ctx context.Context, _ io.Reader, out io.Writer) error {
-	formatCode, formatArgs := s.outputFormatParams()
-
-	var list model.PlanList
-
-	formatter, err := s.formatters.RequireExpr(formatCode, list)
+	formatter, err := s.outputFmtrs.Get[model.PlanList]()
 	if err != nil {
 		return err
 	}
 
-	if list, err = s.planMngr.List(ctx, model.EntityFilter{}, nil); err != nil {
+	list, err := s.planMngr.List(ctx, model.EntityFilter{}, nil)
+	if err != nil {
 		return err
 	}
 
-	return formatter.Writeln(ctx, out, list, formatArgs...)
+	return formatter.Writeln(ctx, out, list)
 }
 
 func (s *impl) Run(ctx context.Context, r io.Reader, out, errOut io.Writer) error {
-	params, err := s.confSet.Confs().Require[*planmngr.RunParams]()
+	params, err := s.confSet.Confs().Get[*planmngr.RunParams]()
 	if err != nil {
 		return err
 	}
 
-	formatCode, formatArgs := s.outputFormatParams()
-
-	var rep report.PlanRun
-
-	formatter, err := s.formatters.RequireExpr(formatCode, rep)
+	formatter, err := s.outputFmtrs.Get[report.PlanRun]()
 	if err != nil {
 		return err
 	}
@@ -122,25 +117,12 @@ func (s *impl) Run(ctx context.Context, r io.Reader, out, errOut io.Writer) erro
 		prog = newProg
 	}
 
-	rep = s.planMngr.Run(ctx, *params, prog)
+	rep := s.planMngr.Run(ctx, *params, prog)
 	if rep.AggregateErr() != nil {
 		err = errors.New("failed to run plan (see report)")
 	}
 
-	err = errs.Join(err, formatter.Writeln(ctx, out, rep, formatArgs...))
-
-	return err
-}
-
-func (s *impl) outputFormatParams() (c fmtr.Code, args []any) {
-	conf, err := s.confSet.Confs().Require[*fmtr.OutputFormatConf]()
-	if err != nil {
-		s.Log().Err(contextext.AppShutdownOrBg(), err).Send()
-
-		return fmtr.CodeString, nil
-	}
-
-	return conf.Code, []any{conf.Args}
+	return errs.Join(err, formatter.Writeln(ctx, out, rep))
 }
 
 func New(opts ...OptionFn) (_ CLIController, err error) {
@@ -150,21 +132,29 @@ func New(opts ...OptionFn) (_ CLIController, err error) {
 		}
 	}()
 
-	impl := &impl{formatters: fmtr.DefaultReg()}
+	impl := &impl{outputFmtrs: fmtr.Default()}
 	if err = fopt.Apply(impl, opts...); err != nil {
 		return
 	}
 
-	if impl.formatters == nil {
-		return nil, fmt.Errorf("no service '%s' specified", stringsext.TypeStringForExpr(impl.formatters))
+	if impl.outputFmtrs == nil {
+		return nil, fmt.Errorf("'%s' not supplied", stringsext.TypeStringForExpr(impl.outputFmtrs))
 	}
 
-	if impl.planMngr == nil {
-		return nil, fmt.Errorf("no service '%s' specified", stringsext.TypeStringForExpr(impl.planMngr))
+	switch {
+	case impl.planClient == nil:
+		if impl.planMngr == nil {
+			return nil, fmt.Errorf("'%s' not supplied (nil)", stringsext.TypeStringForExpr(impl.planMngr))
+		}
+	case impl.planMngr != nil:
+		return nil,
+			fmt.Errorf("'%s' not required and should not be supplied as long as service '%s' supplied",
+				stringsext.TypeStringForExpr(impl.planMngr),
+				stringsext.TypeStringForExpr(impl.planClient))
 	}
 
 	if impl.confSet == nil {
-		return nil, errors.New("no configuration set specified")
+		return nil, fmt.Errorf("'%s' not supplied", stringsext.TypeStringForExpr(impl.confSet))
 	}
 
 	return impl, nil

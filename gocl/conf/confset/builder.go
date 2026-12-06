@@ -35,7 +35,7 @@ func (b *builder) Conf[T flenv.Conf](conf T) *builder {
 	return b
 }
 
-func (b *builder) Build() Set {
+func (b *builder) Make() Set {
 	set := &set{confs: map[reflect.Type]flenv.Conf{}}
 
 	for _, item := range slices.Backward(b.userConfs) {
@@ -57,4 +57,4 @@ func (b *builder) Build() Set {
 	return set
 }
 
-func Builder() *builder { return &builder{diagnosticsEndpointConf: true, logConf: true} }
+func New() *builder { return &builder{diagnosticsEndpointConf: true, logConf: true} }

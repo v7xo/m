@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/gocl/storage/slocator"
 	"rn.m.vo7.io/vo7io/m/stash/model"
 )
@@ -14,14 +15,14 @@ type ExportedStorage struct {
 	Entity         `yaml:",inline"`
 }
 
-func (v ExportedStorage) ToDomain() (res model.ExportedStorage, err error) {
+func (v ExportedStorage) Domain() (out model.ExportedStorage, err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map file storage model '%s' to domain model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(res), err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(out, v, err)
 		}
 	}()
 
-	res = model.ExportedStorage{
+	out = model.ExportedStorage{
 		Description:    v.Description,
 		ETag:           v.ETag,
 		IsDisabled:     v.IsDisabled,
@@ -39,7 +40,7 @@ func (v ExportedStorageList) SortByName() {
 	slices.SortFunc(v, func(a, b ExportedStorage) int { return a.NameID.CompareTo(b.NameID) })
 }
 
-func (v ExportedStorageList) ToDomain() (model.ExportedStorageList, error) {
+func (v ExportedStorageList) Domain() (model.ExportedStorageList, error) {
 	if v == nil {
 		return nil, nil
 	} else if len(v) == 0 {
@@ -51,7 +52,7 @@ func (v ExportedStorageList) ToDomain() (model.ExportedStorageList, error) {
 	for i := range v {
 		var err error
 
-		if res[i], err = v[i].ToDomain(); err != nil {
+		if res[i], err = v[i].Domain(); err != nil {
 			return nil, fmt.Errorf("error occurred at '%d' position of '%s'; %w", i, typestring.TypeStringForExpr(v), err)
 		}
 	}

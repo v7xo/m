@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
+	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/mount"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/execext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
@@ -18,16 +18,22 @@ type impl struct {
 	mount mount.Mount
 }
 
-func (s *impl) Mount(ctx context.Context, source model.BlockDeviceID, explicitTarget string, opts model.MountOptions) (target string, unmount func(context.Context) error, err error) {
-	mi, unmount, err := s.MountV2(ctx, source, explicitTarget, opts)
+func (s *impl) Mount(ctx context.Context, source extcmd_model.BlockDeviceID, explicitTarget string, opts extcmd_model.MountOptions) (target string, umount func(context.Context) error, err error) {
+	mi, umount, err := s.MountV2(ctx, source, explicitTarget, opts, false)
 	if err != nil {
 		return "", nil, err
 	}
 
-	return mi.Target, unmount, nil
+	return mi.Target, umount, nil
 }
 
-func (s *impl) MountV2(ctx context.Context, source model.BlockDeviceID, explicitTarget string, opts model.MountOptions) (mi model.MountInfo, unmount func(context.Context) error, err error) {
+func (s *impl) MountV2(
+	ctx context.Context,
+	source extcmd_model.BlockDeviceID,
+	explicitTarget string,
+	opts extcmd_model.MountOptions,
+	takeTargetOwnership bool,
+) (mi extcmd_model.MountInfo, umount func(context.Context) error, err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to mount file system of '%s' as BTRFS file system; %w", source, err)
@@ -40,22 +46,28 @@ func (s *impl) MountV2(ctx context.Context, source model.BlockDeviceID, explicit
 		s.Log().Trace(ctx).Msgf("succeeded to mount BTRFS file system of '%s' on '%s'", source, mi.Target)
 	}()
 
-	mountParams := mount.MountParamsDeviceBase{
-		Options: opts,
-		Source:  source,
-		Target:  explicitTarget,
-		Type:    model.FileSystemTypeCodeBtrfs,
+	mountParams := mount.MountParamsDevice{
+		Options:             opts,
+		Source:              source,
+		Target:              explicitTarget,
+		Type:                extcmd_model.FileSystemTypeCodeBtrfs,
+		TakeTargetOwnership: takeTargetOwnership,
 	}
 
-	mi, unmount, err = s.mount.MountV2(ctx, mountParams)
+	mi, umount, err = s.mount.MountV2(ctx, mountParams)
+	if err != nil {
+		return extcmd_model.MountInfo{}, nil, err
+	}
 
-	return
+	return mi, s.unmount(mi, umount), nil
 }
 
 func (s *impl) Make(ctx context.Context, params MakeParams) (err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to make BTRFS file system using specified params '%s'; %w", params, err)
+
+			s.Log().Err(ctx, err).Send()
 
 			return
 		}
@@ -70,15 +82,15 @@ func (s *impl) Make(ctx context.Context, params MakeParams) (err error) {
 	var csumString string
 
 	switch params.CSum {
-	case model.BtrfsCSumBlake2:
+	case extcmd_model.BtrfsCSumBlake2:
 		csumString = "blake2"
-	case model.BtrfsCSumSHA256:
+	case extcmd_model.BtrfsCSumSHA256:
 		csumString = "sha256"
-	case model.BtrfsCSumCRC32C:
+	case extcmd_model.BtrfsCSumCRC32C:
 		csumString = "crc32c"
-	case model.BtrfsCSumXXHash:
+	case extcmd_model.BtrfsCSumXXHash:
 		csumString = "xxhash"
-	case model.BtrfsCSumUnspecified:
+	case extcmd_model.BtrfsCSumUnspecified:
 		fallthrough
 	default:
 		return fmt.Errorf("check sum algorithm '%s' not supported", params.CSum)
@@ -114,8 +126,59 @@ func (s *impl) Make(ctx context.Context, params MakeParams) (err error) {
 	}.Run(ctx)
 }
 
-func (s *impl) Info(ctx context.Context, d model.BlockDeviceID) (res model.BtrfsInfo, err error) {
+func (s *impl) Info(ctx context.Context, d extcmd_model.BlockDeviceID) (res extcmd_model.BtrfsInfo, err error) {
 	return res, errs.ErrNotSupported
+}
+
+func (s *impl) Sync(ctx context.Context, path string) (err error) {
+	defer func() {
+		if err != nil {
+			err = fmt.Errorf("failed to sync BTRFS file system (path '%s'); %w", path, err)
+
+			s.Log().Err(ctx, err).Send()
+
+			return
+		}
+
+		s.Log().Trace(ctx).Msgf("succeeded to sync BTRFS file system (path '%s')", path)
+	}()
+
+	subvolSyncErr := execext.CmdDiscardOut{
+		Args:              []string{"subvolume", "sync", path},
+		Log:               s.Log(),
+		Name:              "btrfs",
+		RequiresSuperUser: true,
+	}.Run(ctx)
+	if subvolSyncErr != nil {
+		s.Log().
+			Warn(ctx).
+			Err(fmt.Errorf("failed to wait for completion of BTRFS subvolumes deletion (if any); %w", subvolSyncErr)).
+			Send()
+	}
+
+	err = execext.CmdDiscardOut{
+		Args:              []string{"filesystem", "sync", path},
+		Log:               s.Log(),
+		Name:              "btrfs",
+		RequiresSuperUser: true,
+	}.Run(ctx)
+	if err != nil {
+		err = errs.Join(subvolSyncErr, err)
+	}
+
+	return err
+}
+
+func (s *impl) unmount(mi extcmd_model.MountInfo, umount func(context.Context) error) func(context.Context) error {
+	return func(ctx context.Context) error {
+		syncErr := s.Sync(ctx, mi.Target)
+
+		if err := umount(ctx); err != nil {
+			return errs.Join(syncErr, err)
+		}
+
+		return nil
+	}
 }
 
 func New(opts ...OptionFn) (_ FileSystem, err error) {
@@ -127,7 +190,7 @@ func New(opts ...OptionFn) (_ FileSystem, err error) {
 
 	impl := &impl{}
 	if err = fopt.Apply(impl, opts...); err != nil {
-		return
+		return nil, err
 	}
 
 	if impl.mount == nil {

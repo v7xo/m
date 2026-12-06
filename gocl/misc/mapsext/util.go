@@ -1,10 +1,20 @@
 package mapsext
 
-import "errors"
+import (
+	"errors"
+	"math/rand/v2"
+)
 
-func MustRandKey[TKey comparable, TVal any](m map[TKey]TVal) TKey {
+func MustRandKey[K comparable, V any](m map[K]V) K {
+	stop := rand.IntN(max(len(m), 1)) // nolint:gosec
+	c := 0
+
 	for k := range m {
-		return k
+		if c == stop {
+			return k
+		}
+
+		c++
 	}
 
 	panic(errors.New("specified map dosn't contain any key"))

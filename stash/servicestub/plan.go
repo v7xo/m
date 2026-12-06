@@ -3,6 +3,7 @@ package servicestub
 import (
 	"rn.m.vo7.io/vo7io/m/gocl/conf/confset"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/logext"
+	btrfs_fs "rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/filesystem"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/cryptsetup"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/findmnt"
@@ -22,6 +23,20 @@ import (
 	"rn.m.vo7.io/vo7io/m/stash/service/rotator"
 )
 
+// MakePlanManager creates and configures a plan manager.
+//
+// This function initializes a plan manager by:
+// 1. Creating a storage factory using MakeStorageFactory
+// 2. Creating a plan runner using MakePlanRunner
+// 3. Building and returning a new plan manager instance
+//
+// Parameters:
+//   - c: Configuration set containing all necessary configuration
+//   - l: Logger for diagnostic messages
+//
+// Returns:
+//   - A configured [planmngr.PlanManager] instance ready for use
+//   - An error if any component fails to initialize
 func MakePlanManager(c confset.Set, l logext.Logger) (planmngr.PlanManager, error) {
 	storage, err := MakeStorageFactory(c, l)
 	if err != nil {
@@ -56,7 +71,7 @@ func MakePlanRunner(c confset.Set, l logext.Logger) (planrunner.Runner, error) {
 		return nil, err
 	}
 
-	btrfsAllInOne, err := MakeBtrfsAllInOneDriver(c, l)
+	btrfsAllInOne, err := MakeBTRFSAllInOneDriver(c, l)
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +121,19 @@ func MakeFindmnt(_ confset.Set, l logext.Logger) (findmnt.Findmnt, error) {
 	return findmnt.New(findmnt.Option().Log(l))
 }
 
-func MakeBtrfsSubvol(c confset.Set, l logext.Logger) (subvol.Subvol, error) {
+func MakeBTRFSFileSystem(c confset.Set, l logext.Logger) (btrfs_fs.FileSystem, error) {
+	mount, err := MakeMount(c, l)
+	if err != nil {
+		return nil, err
+	}
+
+	return btrfs_fs.New(
+		btrfs_fs.Option().
+			Mount(mount).
+			Log(l))
+}
+
+func MakeBTRFSSubvol(c confset.Set, l logext.Logger) (subvol.Subvol, error) {
 	f, err := MakeFindmnt(c, l)
 	if err != nil {
 		return nil, err
@@ -166,23 +193,37 @@ func MakeBlockDeviceResolver(c confset.Set, l logext.Logger) (sresolver.Resolver
 			Log(l))
 }
 
-func MakeStorageConnector(c confset.Set, l logext.Logger) (sresolver.Connector, error) {
-	btrfsSubvol, err := MakeBtrfsSubvol(c, l)
-	if err != nil {
-		return nil, err
-	}
-
+func MakeFileSystemResolver(c confset.Set, l logext.Logger) (sresolver.Resolver, error) {
 	findmnt, err := MakeFindmnt(c, l)
 	if err != nil {
 		return nil, err
 	}
 
-	losetup, err := MakeLosetup(c, l)
+	mount, err := MakeMount(c, l)
 	if err != nil {
 		return nil, err
 	}
 
-	mount, err := MakeMount(c, l)
+	btrfsFs, err := MakeBTRFSFileSystem(c, l)
+	if err != nil {
+		return nil, err
+	}
+
+	return sresolver.NewFileSystemResolver(
+		sresolver.FileSystemResolverOption().
+			BTRFSFileSystem(btrfsFs).
+			Findmnt(findmnt).
+			Mount(mount).
+			Log(l))
+}
+
+func MakeStorageConnector(c confset.Set, l logext.Logger) (sresolver.Connector, error) {
+	btrfsSubvol, err := MakeBTRFSSubvol(c, l)
+	if err != nil {
+		return nil, err
+	}
+
+	losetup, err := MakeLosetup(c, l)
 	if err != nil {
 		return nil, err
 	}
@@ -197,19 +238,23 @@ func MakeStorageConnector(c confset.Set, l logext.Logger) (sresolver.Connector, 
 		return nil, err
 	}
 
-	return sresolver.New(
+	fsResolver, err := MakeFileSystemResolver(c, l)
+	if err != nil {
+		return nil, err
+	}
+
+	return sresolver.NewConnector(
 		sresolver.Option().
-			BtrfsSubvol(btrfsSubvol).
-			Findmnt(findmnt).
+			BTRFSSubvol(btrfsSubvol).
 			Losetup(losetup).
-			Mount(mount).
-			Resolver[slocator.TargetCrypt](cryptResolver).
 			Resolver[slocator.TargetBlockDevice](bdevResolver).
+			Resolver[slocator.TargetCrypt](cryptResolver).
+			Resolver[slocator.TargetFileSystem](fsResolver).
 			Log(l))
 }
 
-func MakeBtrfsAllInOneDriver(c confset.Set, l logext.Logger) (btrfs.AllInOne, error) {
-	btrfsSubvol, err := MakeBtrfsSubvol(c, l)
+func MakeBTRFSAllInOneDriver(c confset.Set, l logext.Logger) (btrfs.AllInOne, error) {
+	btrfsSubvol, err := MakeBTRFSSubvol(c, l)
 	if err != nil {
 		return nil, err
 	}

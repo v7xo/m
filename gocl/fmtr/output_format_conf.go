@@ -12,11 +12,11 @@ import (
 )
 
 type OutputFormatConf struct {
-	Args    stringsext.KVDictString
-	argsRaw string
-	Code    Code
-	code    string
-	ArgsPos []string
+	Args      stringsext.KVDictString
+	argsRaw   string
+	Code      Code
+	code      string
+	ArgsOrder []string
 }
 
 var (
@@ -32,7 +32,7 @@ func (c *OutputFormatConf) BindFlagSetPrefixDefault(prefix string, flset *pflag.
 		&c.code,
 		prefix+"out-fmt",
 		"o",
-		CodeString.String(),
+		CodeText.String(),
 		"output format:"+
 			"\n\t"+strings.Join(KnownCodeStringSlice(), "\n\t")+
 			"\ncan be omitted",
@@ -58,7 +58,7 @@ func (c *OutputFormatConf) PrepareUse() error {
 
 	var err error
 
-	c.Args, c.ArgsPos, err = stringsext.ParseKVDictString(c.argsRaw)
+	c.Args, c.ArgsOrder, err = stringsext.ParseKVDictString(c.argsRaw)
 	if err != nil {
 		return err
 	}

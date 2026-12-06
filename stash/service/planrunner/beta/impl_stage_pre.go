@@ -18,16 +18,6 @@ func (s *impl) runStagePre(ctx context.Context, st *RunState, rep *report.Stage)
 		return errors.New("no required plan run ID specified")
 	}
 
-	for _, stage := range st.Params.RunStages {
-		if !s.stageOrder.HasAll(stage) {
-			return fmt.Errorf("stage '%s' is not defined in stage order to run", stage)
-		}
-
-		if _, ok := s.stageRunners[stage]; !ok {
-			return fmt.Errorf("no stage runner registered for stage '%s'", stage)
-		}
-	}
-
 	if st.Params.Plan.IsDisabled {
 		return errors.New("plan running disabled by plan itself")
 	}

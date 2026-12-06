@@ -38,34 +38,51 @@ type impl struct {
 
 func (*impl) DriverID() objectid.ID { return driverID }
 
-func (s *impl) DiscoverOriginItems(ctx context.Context, t sresolver.Target) (res model.OriginItemInfoList, err error) {
+func (s *impl) DiscoverOriginItems(ctx context.Context, storage sresolver.Target) (res model.OriginItemInfoList, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to discover origin items in storage '%s'; %w", stringsext.Stringer(t), err)
+			err = fmt.Errorf("failed to discover origin items in storage '%s'; %w", stringsext.Stringer(storage), err)
 
 			s.Log().Err(ctx, err).Send()
 
 			return
 		}
 
-		s.Log().Trace(ctx).Msgf("succeeded to discover origin items in storage '%s'; items:\n", stringsext.Stringer(t), res.String())
+		s.Log().Trace(ctx).Msgf("succeeded to discover origin items in storage '%s', items '%s'", stringsext.Stringer(storage), res.String())
 	}()
 
-	var subvols subvolpkg.SummaryList
+	var (
+		subvols subvolpkg.SummaryList
+		mountBE sresolver.Target
+	)
 
-	switch typed := t.(type) {
+	switch typed := storage.(type) {
 	case sresolver.TargetBtrfsSubvols:
-		subvols = typed.Subvols
+		subvols, mountBE = typed.Subvols, storage.Backend()
 	case *sresolver.TargetBtrfsSubvols:
 		if typed == nil {
 			return nil, errors.New("no storage speicified (nil)")
 		}
 
-		subvols = typed.Subvols
+		subvols, mountBE = typed.Subvols, typed.Backend()
 	case nil:
 		return nil, errors.New("no storage speicified (nil)")
 	default:
-		return nil, fmt.Errorf("type '%s' of storage not supported", stringsext.TypeStringOfVal(t))
+		return nil, fmt.Errorf("type '%s' of storage not supported", stringsext.TypeStringOfVal(storage))
+	}
+
+	if len(subvols) == 0 {
+		return nil, nil
+	}
+
+	mi, _, err := s.requireBtrfsMount(mountBE)
+	if err != nil {
+		return nil, err
+	}
+
+	subvols, err = s.subvol.ByUUIDListResolve(ctx, mi, subvols.UUIDSlice())
+	if err != nil {
+		return nil, err
 	}
 
 	res = make(model.OriginItemInfoList, len(subvols))
@@ -158,7 +175,7 @@ func (s *impl) ApplyRetention(ctx context.Context, p driver.ApplyRetentionParams
 		return nil, err
 	}
 
-	subvols, err := s.subvol.ListV2(
+	subvols, err := s.subvol.List(
 		ctx,
 		mi,
 		subvolpkg.ListFilter{
@@ -210,7 +227,7 @@ func (s *impl) DiscoverSnapshots(ctx context.Context, p driver.DiscoverSnapshots
 		filt.ReachPathDir = []string{dir}
 	}
 
-	subvols, err := s.subvol.ListV2(ctx, mi, filt)
+	subvols, err := s.subvol.List(ctx, mi, filt)
 	if err != nil {
 		return nil, err
 	}
@@ -399,71 +416,74 @@ func (s *impl) replicateItem_LocalToLocal(
 func (*impl) requireBtrfsMount(s sresolver.Target) (mi model.MountInfo, absDir string, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("unable to determine BTRFS mount information for specified storage; %w", err)
+			err = fmt.Errorf("unable to determine BTRFS file system mount information; %w", err)
 		}
 	}()
 
 	var (
-		foundMount *model.MountInfo
-		foundDir   *sresolver.TargetFile
-		t          = s
-		depth      = 0
+		fMountInf *model.MountInfo
+		fMount    bool
+		fDir      *sresolver.TargetFile
+		curr      = s
+		depth     = 0
 	)
 
-	for t != nil && foundMount == nil && depth <= 1 {
-		switch typed := t.(type) {
+	for curr != nil && !fMount && depth <= 1 {
+		switch be := curr.(type) {
 		case sresolver.TargetFile:
 			if depth == 0 {
-				foundDir = &typed
+				fDir = &be
 			}
 		case *sresolver.TargetFile:
 			if depth == 0 {
-				foundDir = typed
+				fDir = be
 			}
 		case sresolver.TargetMountInfo:
-			foundMount = &typed.Info
+			fMountInf, fMount = &be.Info, true
 		case *sresolver.TargetMountInfo:
-			if typed != nil {
-				foundMount = &typed.Info
+			fMount = true
+
+			if be != nil {
+				fMountInf = &be.Info
 			}
 		default:
-			return model.MountInfo{}, "", fmt.Errorf("type '%s' of storage not supported", stringsext.TypeStringOfVal(t))
+			return model.MountInfo{}, "", fmt.Errorf("type '%s' of storage not supported", stringsext.TypeStringOfVal(curr))
 		}
 
-		t = t.Backend()
+		curr = curr.Backend()
 		depth++
 	}
 
-	if foundMount == nil {
-		return model.MountInfo{}, "", errors.New("storage doesn't represent any mount")
+	if fMountInf == nil {
+		return model.MountInfo{}, "", errors.New("storage doesn't represent required mount")
 	}
 
-	if !foundMount.FileSystemType.IsBtrfs() {
-		return model.MountInfo{}, "", errors.New("storage doesn't represent mounted BTRFS file system")
+	if !fMountInf.FileSystemType.IsBtrfs() {
+		return model.MountInfo{}, "", errors.New("storage doesn't represent mounted BTRFS file system as it required")
 	}
 
 	switch {
-	case foundDir != nil:
-		if !foundDir.IsDir {
-			return model.MountInfo{}, "", fmt.Errorf("storage '%s' doesn't represent a directory", stringsext.Stringer(foundDir))
+	case fDir != nil:
+		if !fDir.IsDir {
+			return model.MountInfo{}, "", fmt.Errorf("storage '%s' doesn't represent a directory", stringsext.Stringer(fDir))
 		}
 
-		if filepath.IsAbs(foundDir.Path) {
-			if _, relErr := filepath.Rel(foundMount.Target, foundDir.Path); relErr != nil {
+		if filepath.IsAbs(fDir.Path) {
+			if _, relErr := filepath.Rel(fMountInf.Target, fDir.Path); relErr != nil {
 				return model.MountInfo{},
 					"",
-					fmt.Errorf("storage '%s' doesn't represent a directory within file tree of mount '%s'", stringsext.Stringer(foundDir), stringsext.Stringer(foundMount))
+					fmt.Errorf("storage '%s' doesn't represent a directory within file tree of mount '%s'", stringsext.Stringer(fDir), stringsext.Stringer(fMountInf))
 			}
 
-			absDir = foundDir.Path
+			absDir = fDir.Path
 
 			break
 		}
 
-		absDir = filepath.Join(foundMount.Target, foundDir.Path)
+		absDir = filepath.Join(fMountInf.Target, fDir.Path)
 	}
 
-	return *foundMount, absDir, nil
+	return *fMountInf, absDir, nil
 }
 
 func (*impl) calcSnapshotMetaName(p driver.MakeSnapshotsParams, originSubvol subvolpkg.Summary) (_ metaname.Name, err error) {
@@ -571,7 +591,7 @@ func (s *impl) makeSnapshot(ctx context.Context, p driver.MakeSnapshotsParams, s
 			UUID:       uuidext.MustNewV7(),
 		}
 	default:
-		snapshot, err = ptrof.OfErr(s.subvol.SnapshotV2(ctx, originReachPath, snapshotReachPath))
+		snapshot, err = ptrof.OfErr(s.subvol.Snapshot(ctx, originReachPath, snapshotReachPath))
 		if err != nil {
 			return
 		}

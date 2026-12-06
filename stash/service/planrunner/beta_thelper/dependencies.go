@@ -101,7 +101,7 @@ func NewDeps(t *testing.T) Dependencies {
 		RetentionCalc:       retencalc_thelper.New,
 		Rotator:             rotator_thelper.New,
 		Runner:              New,
-		StorageConnector:    sresolver_thelper.New,
+		StorageConnector:    sresolver_thelper.NewConnector,
 		BtrfsSubvol:         subvol_thelper.New,
 
 		PlanName:   objectid.MustParse("plan01"),

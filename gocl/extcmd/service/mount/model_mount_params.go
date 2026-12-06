@@ -48,9 +48,9 @@ type MountParams interface {
 	String() string
 }
 
-var _ MountParams = MountParamsDeviceBase{}
+var _ MountParams = MountParamsDevice{}
 
-type MountParamsDeviceBase struct {
+type MountParamsDevice struct {
 	Source              model.BlockDeviceID
 	Target              string
 	Options             model.MountOptions
@@ -58,9 +58,9 @@ type MountParamsDeviceBase struct {
 	TakeTargetOwnership bool
 }
 
-func (v MountParamsDeviceBase) IsMountParams() {}
+func (v MountParamsDevice) IsMountParams() {}
 
-func (v MountParamsDeviceBase) String() string {
+func (v MountParamsDevice) String() string {
 	sb := strings.Builder{}
 
 	sb.WriteByte('(')
@@ -84,7 +84,7 @@ func (v MountParamsDeviceBase) String() string {
 	return sb.String()
 }
 
-func (v MountParamsDeviceBase) Validate() (err error) {
+func (v MountParamsDevice) Validate() (err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("%w; invalid mount parameters (type '%T'); err: %w", errs.ErrBadArgs, v, err)

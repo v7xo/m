@@ -35,7 +35,7 @@ type (
 	d       interface{ Validate() error }
 	ed[T d] interface {
 		e
-		ToDomain() (T, error)
+		Domain() (T, error)
 	}
 
 	impl struct {
@@ -189,7 +189,7 @@ func (s *impl) loadList[
 		s.Log().Trace(ctx).Msgf("succeeded to load '%s' from file '%s' (in '%s')", typestring.TypeStringFor[E](), fName, s.fsName)
 		f.Close() // nolint:errcheck
 
-		domainEntity, domainErr := loadedEntity.ToDomain()
+		domainEntity, domainErr := loadedEntity.Domain()
 		if domainErr != nil {
 			s.Log().Err(ctx, fmt.Errorf("%s; %w", failMsgPrologue, domainErr)).Send()
 

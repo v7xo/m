@@ -25,8 +25,8 @@ func (v TargetBtrfsSubvols) String() string {
 
 	sb.WriteString(v.L.NameID.String())
 
-	sb.WriteString(", subvols: ")
-	sb.WriteString(v.Subvols.String())
+	sb.WriteString(", subvolumes count: ")
+	sb.WriteString(stringsext.FormatInt(len(v.Subvols)))
 
 	sb.WriteString(", ")
 	sb.WriteString(stringsext.TypeStringForExpr(v))

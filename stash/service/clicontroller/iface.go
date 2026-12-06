@@ -1,4 +1,4 @@
-package clictrl
+package clicontroller
 
 import (
 	"context"

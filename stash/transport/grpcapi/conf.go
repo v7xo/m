@@ -26,13 +26,13 @@ func (c *Conf) BindFlagSetPrefixDefault(prefix string, flset *pflag.FlagSet, def
 		&c.ServeExportedStorage,
 		prefix+"serve-exported-storage",
 		true,
-		"indicates whether to serve Exported storage gRPC API")
+		"indicates whether to serve Stash Exported storage gRPC API")
 
 	flset.BoolVar(
 		&c.ServePlan,
 		prefix+"serve-plan",
 		true,
-		"indicates whether to serve Plan gRPC API")
+		"indicates whether to serve Stash Plan gRPC API")
 
 	return nil
 }

@@ -18,7 +18,7 @@ func (o OptionFn) Timestamp(val time.Time) OptionFn {
 			t.timestamp, t.timestampString = val, ""
 
 			if !val.IsZero() {
-				t.timestampString = val.UTC().Format(TimestampFormat)
+				t.timestampString = val.UTC().Format(DefaultTimestampFormat())
 			}
 		},
 	)

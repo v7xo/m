@@ -5,13 +5,10 @@ import (
 	"encoding"
 	"fmt"
 	"slices"
-	"strconv"
-	"strings"
 
 	"github.com/google/uuid"
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	pbt "rn.m.vo7.io/vo7io/m/gocl/pbt/types"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
@@ -180,38 +177,7 @@ func (v List) Uniq() map[UUID]struct{} {
 	return ret
 }
 
-func (v List) String() string {
-	if v == nil {
-		return placeholder.Nil
-	}
-
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(strconv.Itoa(len(v)))
-
-	const maxCount = 32
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i < maxCount {
-			sb.WriteString(v[i].String())
-
-			continue
-		}
-
-		sb.WriteRune(stringsext.TruncateElipsisSym)
-
-		break
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v List) String() string { return stringsext.StringerSlice(v) }
 
 func (v *List) FromString[S ~[]E, E ~string](val S) (err error) {
 	if v == nil {

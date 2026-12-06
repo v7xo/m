@@ -1,8 +1,6 @@
 package model
 
 import (
-	"strings"
-
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
@@ -28,36 +26,7 @@ func (v BlockDeviceInfo) String() string {
 
 type BlockDeviceInfoList []BlockDeviceInfo
 
-func (v BlockDeviceInfoList) String() string {
-	if v == nil {
-		return placeholder.Nil
-	} else if len(v) == 0 {
-		return placeholder.Empty
-	}
-
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(stringsext.FormatInt(len(v)))
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i == 32 {
-			sb.WriteRune(stringsext.TruncateElipsisSym)
-
-			break
-		}
-
-		sb.WriteString(v[i].String())
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v BlockDeviceInfoList) String() string { return stringsext.StringerSlice(v) }
 
 func (v BlockDeviceInfoList) ID() BlockDeviceIDList {
 	if v == nil {

@@ -15,14 +15,14 @@ type Plan struct {
 	Entity    `yaml:",inline"`
 }
 
-func (v Plan) ToDomain() (res model.Plan, err error) {
+func (v Plan) Domain() (out model.Plan, err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map file storage model '%s' to domain model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(res), err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(out, v, err)
 		}
 	}()
 
-	res = model.Plan{
+	out = model.Plan{
 		Description: v.Description,
 		ETag:        v.ETag,
 		IsDisabled:  v.IsDisabled,
@@ -32,14 +32,48 @@ func (v Plan) ToDomain() (res model.Plan, err error) {
 
 	switch blueprint := v.Blueprint.Val.(type) {
 	case nil:
-		return res, nil
+		return out, nil
 	case PlanBlueprintBeta:
-		res.Blueprint, err = blueprint.ToDomain()
+		out.Blueprint, err = blueprint.Domain()
 
-		return res, err
+		return out, err
 	default:
 		return model.Plan{}, fmt.Errorf("%w; plan blueprint type '%s' not supported", errs.ErrNotSupported, typestring.TypeStringOfVal(v.Blueprint.Val))
 	}
+}
+
+func (v *Plan) FromDomain(in model.Plan) (err error) {
+	defer func() {
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
+		}
+	}()
+
+	cp := Plan{
+		Description:   in.Description,
+		ETag:          in.ETag,
+		IsDisabled:    in.IsDisabled,
+		NameID:        in.NameID,
+		SchemaVersion: defaultSchemaVersion,
+		UUID:          in.UUID,
+	}
+
+	switch blueprint := in.Blueprint.(type) {
+	case model.PlanBlueprintBeta:
+		t := PlanBlueprintBeta{}
+		if err = t.FromDomain(blueprint); err != nil {
+			return err
+		}
+
+		cp.Blueprint.Val = t
+	case nil:
+	default:
+		return fmt.Errorf("%w; plan blueprint type '%s' not supported", errs.ErrNotSupported, typestring.TypeStringOfVal(in.Blueprint))
+	}
+
+	*v = cp
+
+	return nil
 }
 
 type PlanList []Plan
@@ -48,7 +82,37 @@ func (v PlanList) SortByName() {
 	slices.SortFunc(v, func(a, b Plan) int { return a.NameID.CompareTo(b.NameID) })
 }
 
-func (v PlanList) ToDomain() (model.PlanList, error) {
+func (v *PlanList) FromDomain(in model.PlanList) (err error) {
+	defer func() {
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
+		}
+	}()
+
+	if in == nil {
+		if v == nil {
+			return nil
+		}
+
+		*v = nil
+
+		return nil
+	}
+
+	cp := make(PlanList, len(in))
+
+	for i := range len(in) {
+		if err = cp[i].FromDomain(in[i]); err != nil {
+			return err
+		}
+	}
+
+	*v = cp
+
+	return nil
+}
+
+func (v PlanList) Domain() (model.PlanList, error) {
 	if v == nil {
 		return nil, nil
 	} else if len(v) == 0 {
@@ -60,7 +124,7 @@ func (v PlanList) ToDomain() (model.PlanList, error) {
 	for i := range v {
 		var err error
 
-		if res[i], err = v[i].ToDomain(); err != nil {
+		if res[i], err = v[i].Domain(); err != nil {
 			return nil, fmt.Errorf("error occurred at '%d' position of '%s'; %w", i, typestring.TypeStringForExpr(v), err)
 		}
 	}

@@ -131,7 +131,7 @@ func Test_SendReceive_Happy(t *testing.T) {
 		t,
 		ctx,
 		mountSvc,
-		mount.MountParamsDeviceBase{
+		mount.MountParamsDevice{
 			Options: modl.MustNewMountOptions(modl.MountOption().BtrfsSubvol(sourceSubvolName).NoDev()),
 			Source:  sourceDevs[0],
 			Type:    modl.FileSystemTypeCodeBtrfs,
@@ -143,7 +143,7 @@ func Test_SendReceive_Happy(t *testing.T) {
 	execext_thelper.RunCmdDiscardOut(t, ctx, execext.CmdDiscardOut{Name: "cp", Args: []string{"-a", transferFilePath, sourceSubvolMountPoint + "/"}, RequiresSuperUser: true})
 
 	// make snapshot of source subvolume.
-	_, err = s.SnapshotV2(ctx, sourceSubvolPath, sourceSubvolSnapshotPath)
+	_, err = s.Snapshot(ctx, sourceSubvolPath, sourceSubvolSnapshotPath)
 	require.NoError(t, err, "unexpected error while making snapshot of '%s' and storing it into '%s'", sourceSubvolPath, sourceSubvolSnapshotPath)
 
 	// retrieve subvolume info of created snapshot of source subvolume.
@@ -188,7 +188,7 @@ func Test_SendReceive_Happy(t *testing.T) {
 		t,
 		ctx,
 		mountSvc,
-		mount.MountParamsDeviceBase{
+		mount.MountParamsDevice{
 			Options: modl.MustNewMountOptions(modl.MountOption().BtrfsSubvolID(recvSubvolList[0].ID).NoDev().ReadOnly()),
 			Source:  recvDevs[0],
 			Type:    modl.FileSystemTypeCodeBtrfs,

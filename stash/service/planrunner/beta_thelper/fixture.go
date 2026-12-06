@@ -11,8 +11,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/unix"
 
+	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
 	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
-	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/filesystem"
+	btrfs_fs "rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/filesystem"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/filesystem_thelper"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol_thelper"
@@ -30,6 +31,7 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/syncext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/textempl_thelper"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 	"rn.m.vo7.io/vo7io/m/gocl/storage/slocator"
 	"rn.m.vo7.io/vo7io/m/gocl/storage/sresolver"
 	"rn.m.vo7.io/vo7io/m/gocl/storage/sresolver_thelper"
@@ -49,9 +51,9 @@ import (
 	"rn.m.vo7.io/vo7io/m/stash/storage_thelper"
 )
 
-type fixtureServices struct {
-	Subvol              subvol.Subvol
-	FileSystem          filesystem.FileSystem
+type FixtureServices struct {
+	BTRFSSubvol         subvol.Subvol
+	BTRFSFileSystem     btrfs_fs.FileSystem
 	Runner              planrunner.Runner
 	Clock               clock.Clock
 	Findmnt             findmnt.Findmnt
@@ -66,7 +68,7 @@ type fixtureServices struct {
 	Rotator             rotator.Rotator
 }
 
-func (s *fixtureServices) Make(t *testing.T, ctx context.Context, deps Dependencies) {
+func (s *FixtureServices) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 	t.Helper()
 
 	require.NotNil(t, s, "unexpected nil receiver")
@@ -82,9 +84,9 @@ func (s *fixtureServices) Make(t *testing.T, ctx context.Context, deps Dependenc
 	s.Mount = deps.Mount(t, ctx, mount.Option().Findmnt(s.Findmnt))
 	s.Replicator = deps.Replicator(t, ctx, replic.Option().Calc(s.ReplicationCalc).Clock(s.Clock))
 	s.Rotator = deps.Rotator(t, ctx, rotator.Option().Calc(s.RetentionCalc).Clock(s.Clock))
-	s.Subvol = deps.BtrfsSubvol(t, ctx, subvol.Option().Findmnt(s.Findmnt))
+	s.BTRFSSubvol = deps.BtrfsSubvol(t, ctx, subvol.Option().Findmnt(s.Findmnt))
 
-	s.FileSystem = deps.BtrfsFileSystem(t, ctx, filesystem.Option().Mount(s.Mount))
+	s.BTRFSFileSystem = deps.BtrfsFileSystem(t, ctx, btrfs_fs.Option().Mount(s.Mount))
 
 	s.StorageConnector = deps.StorageConnector(
 		t,
@@ -92,16 +94,20 @@ func (s *fixtureServices) Make(t *testing.T, ctx context.Context, deps Dependenc
 		sresolver.
 			Option().
 			Pooling(true).
-			Findmnt(s.Findmnt).
 			Resolver[slocator.TargetCrypt](sresolver_thelper.NewCryptResolver(t, ctx, sresolver.CryptResolverOption().Cryptsetup(s.Cryptsetup))).
+			Resolver[slocator.TargetFileSystem](
+			sresolver_thelper.NewFileSystemResolver(
+				t,
+				ctx,
+				sresolver.FileSystemResolverOption().
+					BTRFSFileSystem(s.BTRFSFileSystem).
+					Findmnt(s.Findmnt).
+					Mount(s.Mount))).
 			Losetup(s.Losetup).
-			Mount(s.Mount).
-			BtrfsSubvol(s.Subvol),
+			BTRFSSubvol(s.BTRFSSubvol),
 	)
 
-	thelper.Cleanup(t, func() error { return s.StorageConnector.Close(ctx) })
-
-	s.BtrfsAllInOneDriver = deps.BtrfsAllInOneDriver(t, ctx, btrfs.Option().Clock(s.Clock).Subvol(s.Subvol))
+	s.BtrfsAllInOneDriver = deps.BtrfsAllInOneDriver(t, ctx, btrfs.Option().Clock(s.Clock).Subvol(s.BTRFSSubvol))
 
 	s.Runner = deps.Runner(
 		t,
@@ -116,19 +122,27 @@ func (s *fixtureServices) Make(t *testing.T, ctx context.Context, deps Dependenc
 }
 
 type Fixture struct {
-	Services                       fixtureServices
-	OriginItemsMounts              map[string]filesystem_thelper.MountSubvolFixture
-	OriginItemsNames               map[string]struct{}
-	OriginItemsFingerprints        map[string]map[ChangeSetID]string
-	ReplMountTarget                string
-	OriginMount                    filesystem_thelper.MakeMountV2Fixture
-	Plan                           model.Plan
-	ReplBtrfsMake                  filesystem_thelper.MakeV2Fixture
-	ReplCrypt                      cryptsetup_thelper.FormatOpenCloserFixture
-	OriginCrypt2                   cryptsetup_thelper.FormatOpenFixture
-	OriginCrypt1                   cryptsetup_thelper.FormatOpenFixture
-	MaxPolicyDefinedRetentionCount int
-	prepared                       bool
+	Services                FixtureServices
+	OriginItemsMounts       map[string]filesystem_thelper.MountSubvolFixture
+	OriginItemsNames        map[string]struct{}
+	OriginItemsFingerprints map[string]map[ChangeSetID]string
+	ReplMountTarget         string
+	OriginMount             filesystem_thelper.MakeMountV2Fixture
+	Plan                    model.Plan
+	ReplBtrfsMake           filesystem_thelper.MakeV2Fixture
+	ReplCrypt               cryptsetup_thelper.FormatOpenCloserFixture
+	OriginCrypt2            cryptsetup_thelper.FormatOpenFixture
+	OriginCrypt1            cryptsetup_thelper.FormatOpenFixture
+	ready                   bool
+}
+
+func (f *Fixture) MaxPolicyDefinedRetentionCount(t *testing.T) int {
+	t.Helper()
+
+	require.NotNil(t, f)
+	require.True(t, f.ready)
+
+	return 10 // TODO: extract from actual plan blueprint.
 }
 
 func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
@@ -138,7 +152,7 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 	deps.RequireValid(t)
 
 	res := Fixture{
-		prepared: true,
+		ready: true,
 
 		OriginItemsFingerprints: make(map[string]map[ChangeSetID]string),
 		OriginItemsMounts:       make(map[string]filesystem_thelper.MountSubvolFixture),
@@ -156,7 +170,7 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 	res.OriginCrypt1 = cryptsetup_thelper.FormatOpen(t, ctx, res.Services.Cryptsetup, res.Services.Losetup, extcmd_model.DataSize{Unit: extcmd_model.DataSizeUnitMB, UnitAmount: 160})    //nolint:mnd,revive
 	res.OriginCrypt2 = cryptsetup_thelper.FormatOpen(t, ctx, res.Services.Cryptsetup, res.Services.Losetup, extcmd_model.DataSize{Unit: extcmd_model.DataSizeUnitMB, UnitAmount: 160})    //nolint:mnd,revive
 
-	res.OriginMount = filesystem_thelper.MakeMountV2(t, ctx, res.Services.FileSystem, extcmd_model.BlockDeviceIDList{res.OriginCrypt1.Device, res.OriginCrypt2.Device}, false)
+	res.OriginMount = filesystem_thelper.MakeMountV2(t, ctx, res.Services.BTRFSFileSystem, extcmd_model.BlockDeviceIDList{res.OriginCrypt1.Device, res.OriginCrypt2.Device}, false)
 
 	execext_thelper.RunCmdDiscardOut(
 		t,
@@ -171,7 +185,7 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 		},
 	)
 
-	res.ReplBtrfsMake = filesystem_thelper.MakeV2(t, ctx, res.Services.FileSystem, extcmd_model.BlockDeviceIDList{res.ReplCrypt.Open.Device}, false)
+	res.ReplBtrfsMake = filesystem_thelper.MakeV2(t, ctx, res.Services.BTRFSFileSystem, extcmd_model.BlockDeviceIDList{res.ReplCrypt.Open.Device}, false)
 	res.ReplMountTarget = osutil_thelper.MkdirTemp(t, "v7xo_*", osutil.RemoveAll|osutil.RemoveYes)
 
 	res.ReplCrypt.Open.DeviceCloser()
@@ -179,9 +193,9 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 	for subvolName := range res.OriginItemsNames {
 		subvolReachPath := filepath.Join(res.OriginMount.Target, subvolName)
 
-		subvol_thelper.Create(t, ctx, res.Services.Subvol, subvolReachPath)
+		subvol_thelper.Create(t, ctx, res.Services.BTRFSSubvol, subvolReachPath)
 
-		subvolMount := filesystem_thelper.MountSubvol(t, ctx, res.Services.FileSystem, subvolName, res.OriginCrypt1.Device, extcmd_model.EmptyMountOptions())
+		subvolMount := filesystem_thelper.MountSubvol(t, ctx, res.Services.BTRFSFileSystem, subvolName, res.OriginCrypt1.Device, extcmd_model.EmptyMountOptions())
 
 		res.OriginItemsMounts[subvolName] = subvolMount
 
@@ -199,6 +213,8 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 		)
 	}
 
+	thelper.Cleanup(t, func() error { return res.Services.StorageConnector.Close(ctx) })
+
 	textempl_thelper.ExecuteFileToFile(
 		t,
 		nil,
@@ -207,7 +223,6 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 		res)
 
 	res.Plan = storage_thelper.PlanByName(t, ctx, deps.DBFactory(t, ctx, fs.FactoryOption().Dir(deps.StorageDir)), deps.PlanName)
-	res.MaxPolicyDefinedRetentionCount = 10
 
 	*f = res
 }
@@ -216,7 +231,7 @@ func (f *Fixture) ensurePrepared(t *testing.T) {
 	t.Helper()
 
 	require.NotNil(t, f, "unexpected nil receiver")
-	require.True(t, f.prepared, "case fixture not prepared yet (call Make method before)")
+	require.True(t, f.ready, "case fixture not prepared yet (call Make method before)")
 }
 
 func (f *Fixture) ApplyNopChanges(t *testing.T, ctx context.Context) ChangeSetID {
@@ -292,6 +307,8 @@ func (f *Fixture) RunPlan(t *testing.T, ctx context.Context, runID ChangeSetID, 
 	t.Helper()
 
 	f.ensurePrepared(t)
+
+	ctx = attrname.DictContext(ctx, attrname.Dict{attrname.RoutineRunID: uuidext.MustRand4BHex()})
 
 	reps := f.Services.Runner.RunPlan(
 		ctx,

@@ -231,33 +231,4 @@ func (v CohortReplicationCalculatedList) Validate() (err error) {
 	return nil
 }
 
-func (v CohortReplicationCalculatedList) String() string {
-	if v == nil {
-		return placeholder.Nil
-	} else if len(v) == 0 {
-		return placeholder.Empty
-	}
-
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(strconv.Itoa(len(v)))
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i == 32 {
-			sb.WriteRune(stringsext.TruncateElipsisSym)
-
-			break
-		}
-
-		v[i].writeString(sb)
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v CohortReplicationCalculatedList) String() string { return stringsext.StringerSlice(v) }

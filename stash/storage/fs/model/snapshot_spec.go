@@ -17,24 +17,55 @@ type SnapshotSpec struct {
 	LimitDiscoveryToStorageDir bool             `yaml:"limit_discovery_to_storage_dir"`
 }
 
-func (v SnapshotSpec) ToDomain() (res model.SnapshotSpec, err error) {
+func (v SnapshotSpec) Domain() (out model.SnapshotSpec, err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map file storage model '%s' to domain model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(res), err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(out, v, err)
 		}
 	}()
 
-	res.Driver = v.Driver
-	res.LimitDiscoveryToStorageDir = v.LimitDiscoveryToStorageDir
-	res.Storage = v.Storage
+	out.Driver = v.Driver
+	out.LimitDiscoveryToStorageDir = v.LimitDiscoveryToStorageDir
+	out.Storage = v.Storage
 
 	switch retentionPolicy := v.RetentionPolicy.Val.(type) {
 	case nil:
 	case RetentionPolicyMinimal:
-		res.Retention, err = retentionPolicy.ToDomain()
+		out.Retention, err = retentionPolicy.Domain()
 	default:
 		return model.SnapshotSpec{}, fmt.Errorf("%w; retention policy type '%s' not supported", errs.ErrNotSupported, typestring.TypeStringOfVal(v.RetentionPolicy.Val))
 	}
 
-	return res, nil
+	return out, nil
+}
+
+func (v *SnapshotSpec) FromDomain(in model.SnapshotSpec) (err error) {
+	defer func() {
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
+		}
+	}()
+
+	cp := SnapshotSpec{
+		Driver:                     in.Driver,
+		Storage:                    in.Storage,
+		LimitDiscoveryToStorageDir: in.LimitDiscoveryToStorageDir,
+	}
+
+	switch retentionPol := in.Retention.(type) {
+	case model.RetentionPolicyMinimal:
+		t := RetentionPolicyMinimal{}
+		if err = t.FromDomain(retentionPol); err != nil {
+			return err
+		}
+
+		cp.RetentionPolicy.Val = t
+	case nil:
+	default:
+		return fmt.Errorf("%w; retention policy type '%s' not supported", errs.ErrNotSupported, typestring.TypeStringOfVal(in.Retention))
+	}
+
+	*v = cp
+
+	return nil
 }

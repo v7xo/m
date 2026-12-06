@@ -1646,7 +1646,7 @@ func Test_MigrationUpDown(t *testing.T) {
 					case down:
 						hlpRequireDownWithDBAPI(t, ctx, cfgCustomizer, fmt.Sprintf("op%d", y+1), op.Sources, api, op.DryRun, op.FailureProps)
 					default:
-						t.Logf("[ERROR] unknown test case migration service operation code %d", op.Code)
+						t.Logf("[ERR] unknown test case migration service operation code %d", op.Code)
 						t.FailNow()
 					}
 				}

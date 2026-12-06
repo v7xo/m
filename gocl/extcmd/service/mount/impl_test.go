@@ -21,7 +21,7 @@ func Test_Mount_Btrfs_Happy(t *testing.T) {
 
 	target := osutil_thelper.MkdirTemp(t, "v7xo-*", osutil.RemoveAll|osutil.RemoveYes)
 
-	params := mount.MountParamsDeviceBase{
+	params := mount.MountParamsDevice{
 		Type:   model.FileSystemTypeCodeBtrfs,
 		Target: target,
 	}

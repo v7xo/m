@@ -14,6 +14,13 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
+const DefaultAppGracefulEndAfter = timeout.Timeout(time.Second * 15)
+
+var (
+	appContextsStorage atomic.Pointer[appContexts]
+	gracefulEndKey     Key = "<graceful-end-key>"
+)
+
 // nolint:containedctx
 type appContexts struct {
 	shutdown         context.Context
@@ -34,18 +41,22 @@ func (v *appContexts) makeGracefulEnd(p context.Context) context.Context {
 		return p
 	}
 
+	_, ok, err := Val[struct{}](p, gracefulEndKey)
+	if err != nil {
+		panic(err)
+	} else if ok {
+		return p
+	}
+
 	p = context.WithoutCancel(p)
 
-	n, sig := context.WithCancelCause(p)
+	n := context.WithValue(p, gracefulEndKey, struct{}{})
+	n, sig := context.WithCancelCause(n)
 
 	context.AfterFunc(v.gracefulEnd, func() { sig(v.gracefulEndCause) })
 
 	return n
 }
-
-const DefaultAppGracefulEndAfter = timeout.Timeout(time.Second * 15)
-
-var appShutdownStorage atomic.Pointer[appContexts]
 
 func TermSignals() []os.Signal {
 	return []os.Signal{syscall.SIGABRT, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGTERM}
@@ -68,7 +79,7 @@ func TermAfter(t timeout.Timeout) (context.Context, context.CancelFunc) {
 //
 // If new context required then it will be created using [Term] func.
 func TrySetAppShutdownAsTerm() (context.Context, context.CancelFunc) {
-	curr := appShutdownStorage.Load()
+	curr := appContextsStorage.Load()
 	if curr != nil {
 		return curr.shutdown, curr.shutdownSig
 	}
@@ -78,7 +89,7 @@ func TrySetAppShutdownAsTerm() (context.Context, context.CancelFunc) {
 	if setErr := SetAppShutdown(term, termCancel); errors.Is(setErr, errs.ErrAlreadyExists) {
 		termCancel()
 
-		curr = appShutdownStorage.Load()
+		curr = appContextsStorage.Load()
 
 		return curr.shutdown, curr.shutdownSig
 	} else if setErr != nil {
@@ -124,7 +135,7 @@ func SetAppShutdown2(ctx context.Context, sig context.CancelFunc, graceful timeo
 		return fmt.Errorf(errMsgPrologue+"; %w; specified graceful timeout is infinite", errs.ErrBadArgs)
 	}
 
-	curr := appShutdownStorage.Load()
+	curr := appContextsStorage.Load()
 	if curr != nil {
 		return fmt.Errorf(errMsgPrologue+"; %w", errs.ErrAlreadyExists)
 	}
@@ -140,7 +151,7 @@ func SetAppShutdown2(ctx context.Context, sig context.CancelFunc, graceful timeo
 		newContexts.gracefulEnd, newContexts.gracefulEndSig = context.WithCancelCause(context.WithoutCancel(ctx))
 	}
 
-	if swaped := appShutdownStorage.CompareAndSwap(curr, newContexts); !swaped {
+	if swaped := appContextsStorage.CompareAndSwap(curr, newContexts); !swaped {
 		newContexts.doGracefulEndSig()
 
 		return fmt.Errorf(errMsgPrologue+"; %w", errs.ErrAlreadyExists)
@@ -164,7 +175,7 @@ func SetAppShutdown2(ctx context.Context, sig context.CancelFunc, graceful timeo
 //
 // If context not set yet, returns [errs.ErrNotFound].
 func AppShutdown() (context.Context, error) {
-	curr := appShutdownStorage.Load()
+	curr := appContextsStorage.Load()
 	if curr == nil {
 		return nil, fmt.Errorf("no application shutdown context; %w", errs.ErrNotFound)
 	}
@@ -183,7 +194,7 @@ func MustAppShutdown() context.Context {
 }
 
 func AppShutdownOrFb(fb context.Context) context.Context {
-	curr := appShutdownStorage.Load()
+	curr := appContextsStorage.Load()
 	if curr == nil {
 		return fb
 	}
@@ -194,5 +205,5 @@ func AppShutdownOrFb(fb context.Context) context.Context {
 func AppShutdownOrBg() context.Context { return AppShutdownOrFb(context.Background()) }
 
 func AppGracefulEnd(p context.Context) context.Context {
-	return appShutdownStorage.Load().makeGracefulEnd(p)
+	return appContextsStorage.Load().makeGracefulEnd(p)
 }

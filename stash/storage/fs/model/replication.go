@@ -8,6 +8,7 @@ import (
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/objectid"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/stash/model"
 )
 
@@ -16,21 +17,41 @@ type Replication struct {
 	IsDisabled bool         `yaml:"is_disabled"`
 }
 
-func (v Replication) ToDomain(nameID objectid.ID) (res model.Replication, err error) {
+func (v *Replication) FromDomain(in model.Replication) (err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map file storage model '%s' to domain model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(res), err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
 		}
 	}()
 
-	res.NameID = nameID
-	res.IsDisabled = v.IsDisabled
+	cp := Replication{
+		IsDisabled: in.IsDisabled,
+	}
 
-	if res.Spec, err = v.Spec.ToDomain(); err != nil {
+	if err = cp.Spec.FromDomain(in.Spec); err != nil {
+		return err
+	}
+
+	*v = cp
+
+	return nil
+}
+
+func (v Replication) Domain(nameID objectid.ID) (out model.Replication, err error) {
+	defer func() {
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(out, v, err)
+		}
+	}()
+
+	out.NameID = nameID
+	out.IsDisabled = v.IsDisabled
+
+	if out.Spec, err = v.Spec.Domain(); err != nil {
 		return model.Replication{}, err
 	}
 
-	return res, nil
+	return out, nil
 }
 
 type ReplicationSet map[objectid.ID]Replication
@@ -74,7 +95,41 @@ func (v ReplicationSet) MarshalYAML() (any, error) {
 	return res, nil
 }
 
-func (v ReplicationSet) ToDomain() (model.ReplicationList, error) {
+func (v *ReplicationSet) FromDomain(in model.ReplicationList) (err error) {
+	defer func() {
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
+		}
+	}()
+
+	if in == nil {
+		*v = nil
+
+		return nil
+	}
+
+	cp := make(ReplicationSet, len(in))
+
+	for i, r := range in {
+		if _, ok := cp[r.NameID]; ok {
+			return fmt.Errorf("duplicated replication name '%s' occurred at '%d' position", r.NameID, i)
+		}
+
+		var t Replication
+
+		if err = t.FromDomain(r); err != nil {
+			return err
+		}
+
+		cp[in[i].NameID] = t
+	}
+
+	*v = cp
+
+	return nil
+}
+
+func (v ReplicationSet) Domain() (model.ReplicationList, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -85,7 +140,7 @@ func (v ReplicationSet) ToDomain() (model.ReplicationList, error) {
 	for n, r := range v {
 		var err error
 
-		if res[i], err = r.ToDomain(n); err != nil {
+		if res[i], err = r.Domain(n); err != nil {
 			return nil, fmt.Errorf("error occurred at '%s' item of '%s'; %w", n, typestring.TypeStringForExpr(v), err)
 		}
 

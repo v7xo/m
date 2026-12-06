@@ -3,7 +3,6 @@ package model
 import (
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -59,10 +58,9 @@ func (v OriginItemInfo) String() string {
 func (v OriginItemInfo) writeString(sb *strings.Builder) {
 	sb.WriteByte('(')
 
-	sb.WriteString("name: ")
 	sb.WriteString(placeholder.UnspecifiedIfEmpty(v.Name))
 
-	sb.WriteString(", UUID: ")
+	sb.WriteString(", ")
 	sb.WriteString(v.UUID.String())
 
 	sb.WriteString(", generation: ")
@@ -106,36 +104,7 @@ func (v OriginItemInfoList) UUIDLookup() OriginItemInfoUUIDLookup {
 	return res
 }
 
-func (v OriginItemInfoList) String() string {
-	if v == nil {
-		return placeholder.Nil
-	} else if len(v) == 0 {
-		return placeholder.Empty
-	}
-
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(strconv.Itoa(len(v)))
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i == 32 {
-			sb.WriteRune(stringsext.TruncateElipsisSym)
-
-			break
-		}
-
-		v[i].writeString(sb)
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v OriginItemInfoList) String() string { return stringsext.StringerSlice(v) }
 
 func (v OriginItemInfoList) Validate() (err error) {
 	defer func() {

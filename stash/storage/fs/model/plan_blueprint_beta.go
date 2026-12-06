@@ -1,10 +1,8 @@
 package model
 
 import (
-	"fmt"
-
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/syncext"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/gocl/storage/slocator"
 	"rn.m.vo7.io/vo7io/m/gocl/value/poly"
 	"rn.m.vo7.io/vo7io/m/stash/internal/polynamespace"
@@ -12,34 +10,61 @@ import (
 )
 
 type PlanBlueprintBeta struct {
-	_            poly.Name[polynamespace.Blueprint, poly.AsTag] `polylocal:"beta"`
-	Replications ReplicationSet                                 `yaml:"replications"`
-	Driver       model.DriverSpec                               `yaml:"driver"`
-	Origin       slocator.Locator                               `yaml:"origin"`
-	Snapshot     SnapshotSpec                                   `yaml:"snapshot"`
-	Parallelism  int32                                          `yaml:"parallelism"`
+	_ poly.Name[polynamespace.Blueprint, poly.AsTag] `polylocal:"beta"`
+
+	Replications ReplicationSet   `yaml:"replications"`
+	Driver       model.DriverSpec `yaml:"driver"`
+	Origin       slocator.Locator `yaml:"origin"`
+	Snapshot     SnapshotSpec     `yaml:"snapshot"`
+	Parallelism  int32            `yaml:"parallelism"`
 }
 
 var _ = poly.MustRegister[PlanBlueprintBeta]()
 
-func (v PlanBlueprintBeta) ToDomain() (res model.PlanBlueprintBeta, err error) {
+func (v PlanBlueprintBeta) Domain() (out model.PlanBlueprintBeta, err error) {
 	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map file storage model '%s' to domain model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(res), err)
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(out, v, err)
 		}
 	}()
 
-	res.Parallelism = syncext.MaxDOP(v.Parallelism)
-	res.Driver = v.Driver
-	res.Origin = v.Origin
+	out.Parallelism = syncext.MaxDOP(v.Parallelism)
+	out.Driver = v.Driver
+	out.Origin = v.Origin
 
-	if res.Snapshot, err = v.Snapshot.ToDomain(); err != nil {
+	if out.Snapshot, err = v.Snapshot.Domain(); err != nil {
 		return model.PlanBlueprintBeta{}, err
 	}
 
-	if res.Replications, err = v.Replications.ToDomain(); err != nil {
+	if out.Replications, err = v.Replications.Domain(); err != nil {
 		return model.PlanBlueprintBeta{}, err
 	}
 
-	return res, nil
+	return out, nil
+}
+
+func (v *PlanBlueprintBeta) FromDomain(in model.PlanBlueprintBeta) (err error) {
+	defer func() {
+		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
+			err = errs.DataMappingExpr(v, in, err)
+		}
+	}()
+
+	cp := PlanBlueprintBeta{
+		Origin:      in.Origin,
+		Parallelism: int32(in.Parallelism),
+		Driver:      in.Driver,
+	}
+
+	if err = cp.Snapshot.FromDomain(in.Snapshot); err != nil {
+		return err
+	}
+
+	if err = cp.Replications.FromDomain(in.Replications); err != nil {
+		return err
+	}
+
+	*v = cp
+
+	return nil
 }

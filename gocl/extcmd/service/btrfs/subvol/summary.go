@@ -2,6 +2,7 @@ package subvol
 
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"errors"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
@@ -396,30 +398,21 @@ func (v *Summary) FromBtrfsSubvolumeShowOutputReader(r io.Reader) (err error) {
 
 type SummaryList []Summary
 
-func (v SummaryList) String() string {
+func (v SummaryList) UUIDSlice() uuidext.List {
 	if v == nil {
-		return placeholder.Nil
-	} else if len(v) == 0 {
-		return placeholder.Empty
+		return nil
 	}
 
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(strconv.Itoa(len(v)))
+	ret := make(uuidext.List, len(v))
 
 	for i := range len(v) {
-		sb.WriteString(", ")
-
-		v[i].writeShortString(sb)
+		ret[i] = v[i].UUID
 	}
 
-	sb.WriteByte(']')
-
-	return sb.String()
+	return ret
 }
+
+func (v SummaryList) String() string { return stringsext.StringerSlice(v) }
 
 func (v SummaryList) Indices(idx []int) SummaryList {
 	if idx == nil {
@@ -484,7 +477,7 @@ func (v SummaryList) All(fn func(Summary) bool) SummaryList {
 
 func (v SummaryList) Count() int { return len(v) }
 
-// CreatedAsSnapshot returns iterator over subvolumes which are created as snapshot operation.
+// CreatedAsSnapshot returns iterator over subvolumes which are created as a snapshot.
 func (v SummaryList) CreatedAsSnapshot() iter.Seq[Summary] {
 	return func(yield func(Summary) bool) {
 		for i := range len(v) {
@@ -497,6 +490,14 @@ func (v SummaryList) CreatedAsSnapshot() iter.Seq[Summary] {
 			}
 		}
 	}
+}
+
+func (s SummaryList) BinarySearchByUUID(uuid uuidext.UUID) (int, bool) {
+	return slices.BinarySearchFunc(s, Summary{UUID: uuid}, func(a, b Summary) int { return bytes.Compare(a.UUID[:], b.UUID[:]) })
+}
+
+func (v SummaryList) SortByUUID() {
+	slices.SortFunc(v, func(a, b Summary) int { return bytes.Compare(a.UUID[:], b.UUID[:]) })
 }
 
 func (v SummaryList) SortByCreationGeneration(desc bool) {

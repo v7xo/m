@@ -47,7 +47,7 @@ func NewServiceSQLAPIConf(t *testing.T, ctx context.Context, sources fs.FS, cfg 
 	t.Cleanup(
 		func() {
 			if closeErr := svcClose(ctx); closeErr != nil {
-				t.Log("[ERROR] error while calling close func of DB migration service")
+				t.Log("[ERR] error while calling close func of DB migration service")
 
 				if !t.Failed() {
 					t.Fail()

@@ -11,12 +11,15 @@ import (
 type Code string
 
 const (
-	CodeUnspecified     = Code("")
-	CodeYAML            = Code("yaml")
-	CodeJSON            = Code("json")
-	CodeString          = Code("string")
+	CodeUnspecified = Code("")
+	CodeYAML        = Code("yaml")
+	CodeJSON        = Code("json")
+	CodeText        = Code("text")
+	// Deprecated: will be removed.
 	CodeLinuxAddIPRoute = Code("add-ip-route")
-	CodeWGAllowedIP     = Code("wg-allowed-ip")
+	// Deprecated: will be removed.
+	CodeWGAllowedIP = Code("wg-allowed-ip")
+	// Deprecated: will be removed.
 	CodeWGConfAllowedIP = Code("wg-conf-allowed-ip")
 )
 
@@ -37,12 +40,5 @@ func (v Code) Validate() (err error) {
 }
 
 func KnownCodeStringSlice() []string {
-	return []string{
-		"yaml",
-		"json",
-		"string",
-		"add-ip-route",
-		"wg-allowed-ip",
-		"wg-conf-allowed-ip",
-	}
+	return []string{string(CodeYAML), string(CodeJSON), string(CodeText)}
 }

@@ -11,7 +11,6 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/etag"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/objectid"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
-	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
@@ -111,36 +110,7 @@ func (v PlanList) SortByName() {
 	slices.SortFunc(v, func(a, b Plan) int { return a.NameID.CompareTo(b.NameID) })
 }
 
-func (v PlanList) String() string {
-	if v == nil {
-		return placeholder.Nil
-	} else if len(v) == 0 {
-		return placeholder.Empty
-	}
-
-	sb := &strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(stringsext.FormatInt(len(v)))
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i == 16 {
-			sb.WriteRune(stringsext.TruncateElipsisSym)
-
-			break
-		}
-
-		v[i].writeString(sb)
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v PlanList) String() string { return stringsext.StringerSlice(v) }
 
 func (v PlanList) BriefProto() ([]*grpcapi.PlanBrief, error) {
 	if v == nil {

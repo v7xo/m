@@ -51,7 +51,7 @@ func MkdirTemp(t *testing.T, pattern string, cleanup osutil.Remove) string {
 	t.Helper()
 
 	if pattern == "" {
-		pattern = "cl_tests_dir_*"
+		pattern = "v7xo_gocl_tests_dir_*"
 	}
 
 	tmpDir, err := osutil.MkdirTemp(pattern)

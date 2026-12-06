@@ -18,9 +18,7 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
 	extcmd_model "rn.m.vo7.io/vo7io/m/gocl/extcmd/model"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol"
-	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/findmnt"
 	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/losetup"
-	"rn.m.vo7.io/vo7io/m/gocl/extcmd/service/mount"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/fopt"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/osutil"
@@ -32,12 +30,10 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/value/valonce"
 )
 
-type impl struct {
+type connector struct {
 	fopt.LogOpt
 
 	losetup     losetup.Losetup
-	findmnt     findmnt.Findmnt
-	mount       mount.Mount
 	subvol      subvol.Subvol
 	closing     *atomic.Pointer[valonce.Of[struct{}]]
 	pool        *sync.Map
@@ -46,7 +42,7 @@ type impl struct {
 	pooling     bool
 }
 
-func (s *impl) Close(ctx context.Context) (err error) {
+func (s *connector) Close(ctx context.Context) (err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("error(s) occurred while closing '%s'; %w", typestring.TypeStringForExpr(s), err)
@@ -81,7 +77,7 @@ func (s *impl) Close(ctx context.Context) (err error) {
 	return err
 }
 
-func (s *impl) NewConn(ctx context.Context, l slocator.Locator) (res *Conn, err error) {
+func (s *connector) NewConn(ctx context.Context, l slocator.Locator) (res *Conn, err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to build a connection for locator '%s'; %w", l, err)
@@ -158,7 +154,7 @@ func (s *impl) NewConn(ctx context.Context, l slocator.Locator) (res *Conn, err 
 	return conn, nil
 }
 
-func (s *impl) pooled(ctx context.Context, poolK uint64) (*Conn, bool) {
+func (s *connector) pooled(ctx context.Context, poolK uint64) (*Conn, bool) {
 	if !s.pooling {
 		return nil, false
 	}
@@ -183,7 +179,7 @@ func (s *impl) pooled(ctx context.Context, poolK uint64) (*Conn, bool) {
 	return cN, true
 }
 
-func (s *impl) clearPool(ctx context.Context) (struct{}, error) {
+func (s *connector) clearPool(ctx context.Context) (struct{}, error) {
 	if !s.pooling {
 		return struct{}{}, nil
 	}
@@ -207,7 +203,7 @@ func (s *impl) clearPool(ctx context.Context) (struct{}, error) {
 	return struct{}{}, errs.Join(closeErrs...)
 }
 
-func (s *impl) connOutterCloser(c *Conn, poolK uint64) func(context.Context) error {
+func (s *connector) connOutterCloser(c *Conn, poolK uint64) func(context.Context) error {
 	called := &atomic.Bool{}
 
 	return func(ctx context.Context) error {
@@ -233,7 +229,7 @@ func (s *impl) connOutterCloser(c *Conn, poolK uint64) func(context.Context) err
 	}
 }
 
-func (s *impl) closeBE(ctx context.Context, beConns []ConnBackend) error {
+func (s *connector) closeBE(ctx context.Context, beConns []ConnBackend) error {
 	ctx = contextext.AppGracefulEnd(ctx)
 
 	if s.Log().LogLevel().IsTraceOrDebug() && !s.Log().IsNop() {
@@ -269,7 +265,7 @@ func (s *impl) closeBE(ctx context.Context, beConns []ConnBackend) error {
 	return closeErrs
 }
 
-func (s *impl) resolveFile(_ context.Context, backend *ConnBackend, l slocator.Locator) (ConnBackend, error) {
+func (s *connector) resolveFile(_ context.Context, backend *ConnBackend, l slocator.Locator) (ConnBackend, error) {
 	t, ok := l.Target.Val.(slocator.TargetFile)
 	if !ok {
 		return ConnBackend{}, fmt.Errorf("invalid locator target, target of type '%s' expected", stringsext.TypeStringFor[slocator.TargetFile]())
@@ -368,7 +364,7 @@ func (s *impl) resolveFile(_ context.Context, backend *ConnBackend, l slocator.L
 		nil
 }
 
-func (s *impl) resolveBlockLoop(ctx context.Context, backend *ConnBackend, l slocator.Locator) (ConnBackend, error) {
+func (s *connector) resolveBlockLoop(ctx context.Context, backend *ConnBackend, l slocator.Locator) (ConnBackend, error) {
 	t, ok := l.Target.Val.(slocator.TargetLoop)
 	if !ok {
 		return ConnBackend{}, fmt.Errorf("invalid locator target, target of type '%s' expected", stringsext.TypeStringFor[slocator.TargetLoop]())
@@ -437,114 +433,9 @@ func (s *impl) resolveBlockLoop(ctx context.Context, backend *ConnBackend, l slo
 		nil
 }
 
-func (s *impl) resolveFileSystem(ctx context.Context, backend *ConnBackend, l slocator.Locator) (ConnBackend, error) {
-	t, ok := l.Target.Val.(slocator.TargetFileSystem)
-	if !ok {
-		return ConnBackend{}, fmt.Errorf("invalid locator target, target of type '%s' expected", stringsext.TypeStringFor[slocator.TargetFileSystem]())
-	}
-
-	if t.Mount != nil {
-		return s.resolveFileSystemAsMount(ctx, backend, l, *t.Mount)
-	}
-
-	return s.resolveFileSystemAsMounted(ctx, backend, l, *t.Mounted)
-}
-
-func (s *impl) resolveFileSystemAsMount(ctx context.Context, backend *ConnBackend, l slocator.Locator, t slocator.TargetFileSystemMountParams) (ConnBackend, error) {
-	if backend == nil {
-		return ConnBackend{}, errors.New("unable to mount file system, no backend specified")
-	}
-
-	var (
-		backDevices   extcmd_model.BlockDeviceIDList
-		nilBackendErr = fmt.Errorf("backend '%s' contains nil target", stringsext.Stringer(backend))
-	)
-
-	switch backTarget := backend.Target().(type) {
-	case TargetBlockDeviceID:
-		backDevices = backTarget.Devices
-	case *TargetBlockDeviceID:
-		if backTarget == nil {
-			return ConnBackend{}, nilBackendErr
-		}
-
-		backDevices = backTarget.Devices
-	case nil:
-		return ConnBackend{}, nilBackendErr
-	default:
-		return ConnBackend{}, fmt.Errorf("backend '%s' contains target of unsupported type", stringsext.Stringer(backend))
-	}
-
-	if len(backDevices) == 0 {
-		return ConnBackend{}, errors.New("unable to mount file system; backend target not contains block device")
-	} else if len(backDevices) != 1 {
-		s.Log().Warn(ctx).Msgf("specified backend target contains multiple block devices '%s'; only first will be specified as params to mount file system", backDevices)
-	}
-
-	params := mount.MountParamsDeviceBase{
-		Options:             t.Options,
-		Source:              backDevices[0],
-		TakeTargetOwnership: t.TakeTargetOwnership,
-		Target:              t.Target,
-		Type:                t.FileSystemTypeCode.Val,
-	}
-
-	mi, unmountFn, err := s.mount.MountV2(ctx, params)
-	if err != nil {
-		return ConnBackend{}, err
-	}
-
-	return NewConnBackend(
-			l,
-			TargetMountInfo{Info: mi, L: l, B: backend.Target()},
-			func(ctx context.Context) error { return unmountFn(ctx) },
-		),
-		nil
-}
-
-func (s *impl) resolveFileSystemAsMounted(ctx context.Context, backend *ConnBackend, l slocator.Locator, t extcmd_model.MountInfoFilter) (ConnBackend, error) {
-	if backend != nil {
-		return ConnBackend{}, fmt.Errorf("locator target declares to use mounted file system, so backend '%s' is unexpected and must be nil", stringsext.Stringer(backend))
-	}
-
-	list, err := s.findmnt.List(ctx)
-	if err != nil {
-		return ConnBackend{}, err
-	}
-
-	matched := list.MatchFilter(t)
-	if len(matched) == 0 {
-		return ConnBackend{}, fmt.Errorf("%w; no mounted file system matched specified cretiria '%s'", errs.ErrNotFound, t)
-	} else if len(matched) != 1 {
-		return ConnBackend{},
-			fmt.Errorf("%w; more than one (exactly '%d') mounted file systems matched specified cretiria '%s':\n\t%s,\n\t%s%s",
-				errs.ErrAmbiguousMatch,
-				len(matched),
-				t,
-				matched[0],
-				matched[1],
-				func() string {
-					// nolint:mnd,revive
-					if len(matched) > 2 {
-						return ",\n\t..."
-					}
-
-					return ""
-				}())
-	}
-
-	return NewConnBackend(
-			l,
-			TargetMountInfo{Info: matched[0], L: l},
-			func(ctx context.Context) error { return nil },
-		),
-		nil
-}
-
-func (s *impl) addDefaultResolvers() {
+func (s *connector) addDefaultResolvers() {
 	btrfsSubvolTyp := reflect.TypeFor[slocator.TargetBtrfsSubvol]()
 	loopTyp := reflect.TypeFor[slocator.TargetLoop]()
-	fsTyp := reflect.TypeFor[slocator.TargetFileSystem]()
 
 	if _, ok := s.resolvers[btrfsSubvolTyp]; !ok && s.subvol != nil {
 		s.resolvers[btrfsSubvolTyp] = BtrfsSubvolResolver(s.subvol)
@@ -553,13 +444,9 @@ func (s *impl) addDefaultResolvers() {
 	if _, ok := s.resolvers[loopTyp]; !ok && s.losetup != nil {
 		s.resolvers[loopTyp] = ResolverFn(s.resolveBlockLoop)
 	}
-
-	if _, ok := s.resolvers[fsTyp]; !ok && s.findmnt != nil && s.mount != nil {
-		s.resolvers[fsTyp] = ResolverFn(s.resolveFileSystem)
-	}
 }
 
-func (s *impl) poolKey(l slocator.Locator) (_ uint64, err error) {
+func (s *connector) poolKey(l slocator.Locator) (_ uint64, err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to calculate pool key for locator '%s'; %w", l, err)
@@ -583,14 +470,14 @@ func (s *impl) poolKey(l slocator.Locator) (_ uint64, err error) {
 	return maphash.Bytes(s.poolKeySeed, buf.Bytes()), nil
 }
 
-func New(opts ...OptionFn) (res Connector, err error) {
+func NewConnector(opts ...OptionFn) (res Connector, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to create a new instance of '%s'; %w", stringsext.TypeStringFor[impl](), err)
+			err = fmt.Errorf("failed to create a new instance of '%s'; %w", stringsext.TypeStringFor[connector](), err)
 		}
 	}()
 
-	impl := &impl{closing: &atomic.Pointer[valonce.Of[struct{}]]{}}
+	impl := &connector{closing: &atomic.Pointer[valonce.Of[struct{}]]{}}
 
 	impl.resolvers = map[reflect.Type]Resolver{
 		reflect.TypeFor[slocator.TargetFile](): ResolverFn(impl.resolveFile),

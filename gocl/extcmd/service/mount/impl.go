@@ -27,18 +27,18 @@ type impl struct {
 func (s *impl) MountV2(ctx context.Context, params MountParams) (mi model.MountInfo, unmount func(context.Context) error, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to execute mount command using params '%s'; %w", stringsext.Stringer(params), err)
+			err = fmt.Errorf("failed to mount file system using params '%s'; %w", stringsext.Stringer(params), err)
 
 			s.Log().Err(ctx, err).Send()
 
 			return
 		}
 
-		s.Log().Trace(ctx).Msgf("succeeded to execute mount command using params '%s', mounted '%s'", params, mi)
+		s.Log().Trace(ctx).Msgf("succeeded to mount file system using params '%s', mounted '%s'", params, mi)
 	}()
 
 	switch paramsTyped := params.(type) {
-	case MountParamsDeviceBase:
+	case MountParamsDevice:
 		_, mi, unmount, err = s.mountUsingDeviceBase(ctx, paramsTyped, true)
 
 		return
@@ -52,18 +52,18 @@ func (s *impl) MountV2(ctx context.Context, params MountParams) (mi model.MountI
 func (s *impl) Mount(ctx context.Context, params MountParams) (target string, unmount func(context.Context) error, err error) {
 	defer func() {
 		if err != nil {
-			err = fmt.Errorf("failed to execute mount command using params '%s'; %w", stringsext.Stringer(params), err)
+			err = fmt.Errorf("failed to mount file system using params '%s'; %w", stringsext.Stringer(params), err)
 
 			s.Log().Err(ctx, err).Send()
 
 			return
 		}
 
-		s.Log().Trace(ctx).Msgf("succeeded to execute mount command using params '%s', actual target (mount point) '%s'", params.String(), target)
+		s.Log().Trace(ctx).Msgf("succeeded to mount file system using params '%s', actual target (mount point) '%s'", params.String(), target)
 	}()
 
 	switch paramsTyped := params.(type) {
-	case MountParamsDeviceBase:
+	case MountParamsDevice:
 		target, _, unmount, err = s.mountUsingDeviceBase(ctx, paramsTyped, false)
 
 		return
@@ -112,7 +112,7 @@ func (s *impl) unmountUsingTargetBase(ctx context.Context, p UnmountParamsTarget
 	}.Run(ctx)
 }
 
-func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDeviceBase, retMountInfo bool) (_ string, mi model.MountInfo, unmount func(context.Context) error, err error) {
+func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDevice, retMountInfo bool) (_ string, mi model.MountInfo, unmount func(context.Context) error, err error) {
 	if err = params.Validate(); err != nil {
 		return "", model.MountInfo{}, nil, err
 	}
@@ -132,7 +132,7 @@ func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDevic
 		s.Log().Trace(ctx).Msgf("mount params '%s' doesn't specify mount target, temporary directory '%s' will be used as target", params, tmpDir)
 
 		rmTarget = func() error {
-			if !rmTargetCalled.CompareAndSwap(false, true) {
+			if rmTargetCalled.Swap(true) {
 				return nil
 			}
 
@@ -144,11 +144,9 @@ func (s *impl) mountUsingDeviceBase(ctx context.Context, params MountParamsDevic
 		}
 
 		defer func() {
-			if err == nil {
-				return
+			if err != nil {
+				err = errs.Join(err, rmTarget())
 			}
-
-			err = errs.Join(err, rmTarget())
 		}()
 
 		params.Target = tmpDir

@@ -15,9 +15,9 @@ func Option() fluentcmd.OptionConfSetFn {
 		ExecFn(exec).
 		Conf(
 			confset.
-				Builder().
+				New().
 				Conf(&grpcapi.Conf{}).
 				Conf(&server.Conf{}).
 				Conf(&storage.Conf{}).
-				Build())
+				Make())
 }

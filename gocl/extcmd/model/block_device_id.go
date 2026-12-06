@@ -36,36 +36,7 @@ func (v BlockDeviceIDList) ToPathSlice() []string {
 	return res
 }
 
-func (v BlockDeviceIDList) String() string {
-	if v == nil {
-		return placeholder.Nil
-	} else if len(v) == 0 {
-		return placeholder.Empty
-	}
-
-	sb := strings.Builder{}
-
-	sb.WriteByte('[')
-
-	sb.WriteString("count: ")
-	sb.WriteString(stringsext.FormatInt(len(v)))
-
-	for i := range len(v) {
-		sb.WriteString(", ")
-
-		if i == 32 {
-			sb.WriteRune(stringsext.TruncateElipsisSym)
-
-			break
-		}
-
-		sb.WriteString(stringsext.Stringer(v[i]))
-	}
-
-	sb.WriteByte(']')
-
-	return sb.String()
-}
+func (v BlockDeviceIDList) String() string { return stringsext.StringerSlice(v) }
 
 var _ BlockDeviceID = blockDeviceID{}
 
