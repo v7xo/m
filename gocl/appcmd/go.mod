@@ -4,14 +4,14 @@ go 1.27.3
 
 require (
 	github.com/prometheus/client_golang v1.23.2
-	github.com/spf13/pflag v1.0.10
-	rn.m.vo7.io/vo7io/m/gocl/appmeta v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/conf v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/diag v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/misc v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/status v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/validation v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/value v0.7.120
+	github.com/spf13/pflag v1.1.0
+	rn.m.vo7.io/vo7io/m/gocl/appmeta v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/conf v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/diag v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/misc v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/status v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/validation v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/value v0.7.160
 )
 
 require (
@@ -39,5 +39,5 @@ require (
 	google.golang.org/grpc v1.84.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.120 // indirect
+	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.160 // indirect
 )

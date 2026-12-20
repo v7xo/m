@@ -1,0 +1,7 @@
+root: false
+
+environment:
+  DRY_RUN: true
+  SAVE_RUN_REPORT_DIR: "./test-data/filestorage/plan/report"
+  SAVE_RUN_REPORT: true
+  STORAGE_URL: "./test-data/filestorage"

@@ -1,3 +1,3 @@
 package progress
 
-const DefaultCapacity = 1000
+const DefaultCapacity = 4096

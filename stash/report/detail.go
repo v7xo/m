@@ -19,18 +19,16 @@ type Detail interface {
 	OriginItemAttr() ObjectAttrs
 }
 
-// nolint:tagalign
+// nolint:tagalign,tagliatelle
 type DetailCommon struct {
-	_ poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"common"`
-
-	Err  *errs.TextError `yaml:"err,omitempty" json:"err,omitempty"`
-	Time time.Time       `yaml:"time,omitempty" json:"time,omitzero"`
-	Msg  string          `yaml:"msg,omitempty" json:"msg,omitempty"`
-
-	OriginStorage   ObjectAttrs  `yaml:"origin_storage,omitempty" json:"origin_storage,omitzero"`
-	SnapshotStorage ObjectAttrs  `yaml:"snapshot_storage,omitempty" json:"snapshot_storage,omitzero"`
-	ReplicaStorage  ObjectAttrs  `yaml:"replica_storage,omitempty" json:"replica_storage,omitzero"`
-	TagsVal         enum.Of[Tag] `yaml:"tags,omitempty" json:"tags,omitzero"` // nolint:tagliatelle
+	_               poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"common"`
+	Time            time.Time                                         `yaml:"time,omitempty" json:"time,omitzero"`
+	Err             *errs.TextError                                   `yaml:"err,omitempty" json:"err,omitempty"`
+	Msg             string                                            `yaml:"msg,omitempty" json:"msg,omitempty"`
+	TagsVal         enum.Of[Tag]                                      `yaml:"tags,omitempty" json:"tags,omitzero"`
+	OriginStorage   ObjectAttrs                                       `yaml:"origin_storage,omitempty" json:"origin_storage,omitzero"`
+	SnapshotStorage ObjectAttrs                                       `yaml:"snapshot_storage,omitempty" json:"snapshot_storage,omitzero"`
+	ReplicaStorage  ObjectAttrs                                       `yaml:"replica_storage,omitempty" json:"replica_storage,omitzero"`
 }
 
 var (

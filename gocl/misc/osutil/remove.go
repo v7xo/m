@@ -1,24 +1,30 @@
 package osutil
 
-import "rn.m.vo7.io/vo7io/m/gocl/value/enum"
+import (
+	"rn.m.vo7.io/vo7io/m/gocl/value/enum"
+)
 
 type Remove int8
 
 const (
-	RemoveYes Remove = (1 << iota)
-	RemoveAll
+	RemoveNo  Remove = iota
+	RemoveYes        = (1 << (iota - 1))
+	RemoveRecursive
 
-	RemoveNo = Remove(0)
+	RemoveAll = RemoveYes | RemoveRecursive
 )
 
 var _ = enum.MustRegisterFlag(
 	map[Remove]string{
-		RemoveAll: "all",
-		RemoveYes: "yes",
-		RemoveNo:  "no",
+		RemoveAll:       "all",
+		RemoveNo:        "no",
+		RemoveRecursive: "recursive",
+		RemoveYes:       "yes",
 	},
 )
 
-func (v Remove) Yes() bool      { return v&RemoveYes == RemoveYes }
-func (v Remove) All() bool      { return v&RemoveAll == RemoveAll }
+func (v Remove) All() bool       { return v&RemoveAll == RemoveAll }
+func (v Remove) Recursive() bool { return v&RemoveRecursive == RemoveRecursive }
+func (v Remove) Yes() bool       { return v&RemoveYes == RemoveYes }
+
 func (v Remove) String() string { return enum.String(v) }

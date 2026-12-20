@@ -153,7 +153,7 @@ func (s *impl) CopyFileSystem(ctx context.Context, src fs.FS, srcDir, dstDir str
 				return mapDstErr
 			}
 
-			s.Log().Info(ctx).Msgf("map name: %s -> %s", srcChildPath, mappedDstFilePath)
+			s.Log().Trace(ctx).Msgf("map name: %s -> %s", srcChildPath, mappedDstFilePath)
 
 			if deleteDstFile {
 				copyItems = append(
@@ -314,12 +314,12 @@ func (s *impl) doCopyFile(ctx context.Context, src fs.FS, srcPath, dstBase, dstP
 		}
 
 		if dstSkipExistingFile {
-			s.Log().Info(ctx).Msgf("copy '%s' -> '%s' - skipped", srcPath, dstFileToPrint)
+			s.Log().Trace(ctx).Msgf("copy '%s' -> '%s' - skipped", srcPath, dstFileToPrint)
 
 			return
 		}
 
-		s.Log().Info(ctx).Msgf("copy '%s' -> '%s' - ok, overwritten", srcPath, dstFileToPrint)
+		s.Log().Trace(ctx).Msgf("copy '%s' -> '%s' - ok, overwritten", srcPath, dstFileToPrint)
 	}()
 
 	switch {

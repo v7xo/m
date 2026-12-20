@@ -2,7 +2,6 @@ package placeholder
 
 import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder/consts"
-	"rn.m.vo7.io/vo7io/m/gocl/status/opstatus"
 )
 
 const (
@@ -33,12 +32,4 @@ const (
 
 	Overlimit        = "…"
 	OverlimitLen int = 1 // correlates with [Overlimit]
-
-	CallerCancelOpStatus  = opstatus.CallerCancel
-	CallerTimeoutOpStatus = opstatus.CallerTimeout
-	CancelOpStatus        = opstatus.Cancel
-	FailOpStatus          = opstatus.Fail
-	SuccessOpStatus       = opstatus.OK
-	TimeoutOpStatus       = opstatus.Timeout
-	UnknownOpStatus       = opstatus.UnknownStatus
 )

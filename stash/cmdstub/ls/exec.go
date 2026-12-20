@@ -10,7 +10,7 @@ import (
 )
 
 func exec(ctx context.Context, conf confset.Set, log logext.Logger) error {
-	cli, err := servicestub.MakeCLIController(conf, log)
+	cli, err := servicestub.MakeCLIPlan(conf, log)
 	if err != nil {
 		return err
 	}

@@ -16,4 +16,6 @@ func (o OptionFn) NowFn(val func(context.Context) time.Time) OptionFn {
 	return fopt.Chain(o, func(t *impl) { t.nowFn = val })
 }
 
+func (o OptionFn) Make() (Clock, error) { return New(o) }
+
 func Option() OptionFn { return fopt.Nop[impl] }

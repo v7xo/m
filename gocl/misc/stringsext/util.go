@@ -3,7 +3,9 @@ package stringsext
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"iter"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -27,7 +29,10 @@ const (
 	TruncateDefaultMaxLen = 2048
 )
 
-type TruncateMode int
+type (
+	TruncateMode int
+	Iface        = interface{ String() string }
+)
 
 func Truncate(s string, maxLen int) string {
 	if len(s) <= maxLen {
@@ -58,7 +63,7 @@ func TruncateDefault(s string) string {
 	return Truncate(s, TruncateDefaultMaxLen)
 }
 
-func TruncateEnd(s string, maxLen int) string {
+func LeftMax(s string, maxLen int) string {
 	if len(s) <= maxLen {
 		return s
 	}
@@ -136,7 +141,7 @@ func String[T ~string, TPointer interface{ *T }](val TPointer) string {
 	return string(*val)
 }
 
-func Stringer(val interface{ String() string }) string {
+func Stringer(val Iface) string {
 	if ptrof.IsNil(val) {
 		return placeholder.Nil
 	}
@@ -250,10 +255,34 @@ func TypeString(typ reflect.Type) string { return typestring.TypeString(typ) }
 
 func EqualFold[T ~string](a, b T) bool { return strings.EqualFold(string(a), string(b)) }
 
-func StringerSlice[S ~[]E, E interface{ String() string }](s S) string {
+func StringerSliceConv[S ~[]E, E any](s S, conv func(E) Iface) string {
 	if s == nil {
 		return consts.Nil
-	} else if len(s) == 0 {
+	}
+
+	f := func(yield func(int, Iface) bool) {
+		for i, e := range s {
+			if !yield(i, conv(e)) {
+				break
+			}
+		}
+	}
+
+	return stringerSlice(f, len(s))
+}
+
+func StringerSlice[S ~[]E, E Iface](s S) string {
+	if s == nil {
+		return consts.Nil
+	}
+
+	return stringerSlice(slices.All(s), len(s))
+}
+
+func stringerSlice[E Iface](s iter.Seq2[int, E], c int) string {
+	if s == nil {
+		return consts.Nil
+	} else if c == 0 {
 		return consts.Empty
 	}
 
@@ -263,12 +292,12 @@ func StringerSlice[S ~[]E, E interface{ String() string }](s S) string {
 
 	sb.WriteByte('[')
 
-	if len(s) > maxCount {
+	if c > maxCount {
 		sb.WriteString("count: ")
-		sb.WriteString(FormatInt(len(s)))
+		sb.WriteString(FormatInt(c))
 	}
 
-	for i := range len(s) {
+	for i, e := range s {
 		if i == 0 && sb.Len() > 1 {
 			sb.WriteString(", ")
 		} else if i != 0 {
@@ -281,7 +310,7 @@ func StringerSlice[S ~[]E, E interface{ String() string }](s S) string {
 			break
 		}
 
-		sb.WriteString(Stringer(s[i]))
+		sb.WriteString(Stringer(e))
 	}
 
 	sb.WriteByte(']')

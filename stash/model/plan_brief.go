@@ -14,20 +14,24 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
-	"rn.m.vo7.io/vo7io/m/stash/api/grpcapi"
 )
 
+// nolint:tagalign,tagliatelle
 type PlanBrief struct {
-	NameID     objectid.ID
-	ETag       etag.ETag
-	UUID       uuidext.UUID
-	IsDisabled bool
+	NameID     objectid.ID  `yaml:"name_id" json:"name_id"`
+	ETag       etag.ETag    `yaml:"etag" json:"etag"`
+	UUID       uuidext.UUID `yaml:"uuid" json:"uuid"`
+	IsDisabled bool         `yaml:"is_disabled" json:"is_disabled"`
 }
 
 func (v PlanBrief) writeString(sb *strings.Builder) {
 	sb.WriteByte('(')
 
 	sb.WriteString(v.NameID.String())
+
+	if v.IsDisabled {
+		sb.WriteString(", disabled")
+	}
 
 	if v.UUID != uuidext.Nil {
 		sb.WriteString(", UUID: ")
@@ -74,68 +78,6 @@ func (v PlanBrief) Validate() (err error) {
 	return nil
 }
 
-func (v *PlanBrief) Proto() (out *grpcapi.PlanBrief, err error) {
-	if v == nil {
-		return nil, nil
-	}
-
-	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map model '%s' to Protobuf model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(out), err)
-		}
-	}()
-
-	res := &grpcapi.PlanBrief{
-		NameId:     v.NameID.AsString(),
-		IsDisabled: v.IsDisabled,
-		Etag:       v.ETag,
-	}
-
-	if res.Uuid, err = v.UUID.Proto(); err != nil {
-		return nil, err
-	}
-
-	return res, nil
-}
-
-func (v *PlanBrief) FromProto(in *grpcapi.PlanBrief) (err error) {
-	defer func() {
-		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
-			err = errs.DataMappingExpr(v, in, err)
-		}
-	}()
-
-	if in == nil {
-		if v == nil {
-			return nil
-		}
-
-		*v = PlanBrief{}
-
-		return nil
-	}
-
-	cp := PlanBrief{
-		IsDisabled: in.GetIsDisabled(),
-	}
-
-	if err = cp.NameID.FromString(in.GetNameId()); err != nil {
-		return err
-	}
-
-	if err = cp.UUID.FromProto(in.GetUuid()); err != nil {
-		return err
-	}
-
-	if err = cp.ETag.FromBytes(in.GetEtag()); err != nil {
-		return err
-	}
-
-	*v = cp
-
-	return nil
-}
-
 type PlanBriefList []PlanBrief
 
 func (v PlanBriefList) SortByName() {
@@ -143,51 +85,3 @@ func (v PlanBriefList) SortByName() {
 }
 
 func (v PlanBriefList) String() string { return stringsext.StringerSlice(v) }
-
-func (v PlanBriefList) Proto() ([]*grpcapi.PlanBrief, error) {
-	if v == nil {
-		return nil, nil
-	}
-
-	res := make([]*grpcapi.PlanBrief, len(v))
-
-	for i := range len(res) {
-		var err error
-
-		if res[i], err = v[i].Proto(); err != nil {
-			return nil, err
-		}
-	}
-
-	return res, nil
-}
-
-func (v *PlanBriefList) FromProto(in []*grpcapi.PlanBrief) (err error) {
-	defer func() {
-		if err = errs.Join(err, errs.PanicErr(recover())); err != nil {
-			err = errs.DataMappingExpr(v, in, err)
-		}
-	}()
-
-	if in == nil {
-		if v == nil {
-			return nil
-		}
-
-		*v = nil
-
-		return nil
-	}
-
-	cp := make(PlanBriefList, len(in))
-
-	for i := range len(in) {
-		if err = cp[i].FromProto(in[i]); err != nil {
-			return err
-		}
-	}
-
-	*v = cp
-
-	return nil
-}

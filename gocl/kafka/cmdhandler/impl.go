@@ -21,10 +21,10 @@ import (
 
 type impl struct {
 	fopt.LogOpt
-
-	rateLimiter     ratelimiter.Service
-	cmdHandlers     map[reflect.Type]cmdHandler // key is a type of command input payload [CommandInput.Payload].
+	rateLimiter     ratelimiter.Limiter
 	consumer        consumer.Service
+	cmdInputReader  cmdInputReader
+	cmdHandlers     map[reflect.Type]cmdHandler
 	rateLimiterOpts []ratelimiter.OptionFn
 }
 
@@ -81,7 +81,7 @@ func (s *impl) initRateLimiter() error {
 
 		opt := ratelimiter.Option().
 			Clock(clock.MustDefault(s.Log())).
-			PerMinute(20).
+			PerMinute(60).
 			Log(s.Log())
 
 		s.rateLimiter, err = ratelimiter.New(fopt.Pack(opt, s.rateLimiterOpts...))
@@ -106,11 +106,11 @@ func New(opts ...OptionFn) (_ Service, err error) {
 	}
 
 	if impl.consumer == nil {
-		return nil, fmt.Errorf("no service '%s' specified", typestring.TypeStringForExpr(impl.consumer))
+		return nil, fmt.Errorf("'%s' not supplied", typestring.TypeStringForExpr(impl.consumer))
 	}
 
 	if err = impl.initRateLimiter(); err != nil {
-		return
+		return nil, err
 	}
 
 	return impl, nil

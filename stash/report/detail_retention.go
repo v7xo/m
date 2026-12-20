@@ -19,25 +19,23 @@ type DetailRetentionCalculated struct {
 	ShouldRetainCount    int `yaml:"should_retain_count" json:"should_retain_count"`
 }
 
-// nolint:tagalign
+// nolint:tagalign,tagliatelle
 type DetailRetention struct {
-	_ poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"retention"`
-
-	Time time.Time       `json:"time,omitzero" yaml:"time,omitempty"`
-	Err  *errs.TextError `json:"err,omitempty" yaml:"err,omitempty"`
-	Msg  string          `json:"msg,omitempty" yaml:"msg,omitempty"`
-
-	Calculated           *DetailRetentionCalculated `json:"calculated,omitempty" yaml:"calculated,omitempty"`
-	FailedDeletionsCount *int                       `json:"failed_deletions_count,omitempty" yaml:"failed_deletions_count,omitempty"`
-	Comment              []string                   `yaml:"comment,omitempty" json:"comment,omitempty"`
-	OriginItem           ObjectAttrs                `json:"origin_item,omitzero" yaml:"origin_item,omitempty"`
-	OriginStorage        ObjectAttrs                `json:"origin_storage,omitzero" yaml:"origin_storage,omitempty"`
-	Replica              ObjectAttrs                `json:"replica,omitzero" yaml:"replica,omitempty"`
-	ReplicaStorage       ObjectAttrs                `json:"replica_storage,omitzero" yaml:"replica_storage,omitempty"`
-	Replication          ObjectAttrs                `json:"replication,omitzero" yaml:"replication,omitempty"`
-	Snapshot             ObjectAttrs                `json:"snapshot,omitzero" yaml:"snapshot,omitempty"`
-	SnapshotStorage      ObjectAttrs                `json:"snapshot_storage,omitzero" yaml:"snapshot_storage,omitempty"`
-	TagsVal              enum.Of[Tag]               `json:"tags,omitzero" yaml:"tags,omitempty"` // nolint:tagliatelle
+	_                    poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"retention"`
+	Time                 time.Time                                         `json:"time,omitzero" yaml:"time,omitempty"`
+	Err                  *errs.TextError                                   `json:"err,omitempty" yaml:"err,omitempty"`
+	Calculated           *DetailRetentionCalculated                        `json:"calculated,omitempty" yaml:"calculated,omitempty"`
+	FailedDeletionsCount *int                                              `json:"failed_deletions_count,omitempty" yaml:"failed_deletions_count,omitempty"`
+	TagsVal              enum.Of[Tag]                                      `json:"tags,omitzero" yaml:"tags,omitempty"`
+	Msg                  string                                            `json:"msg,omitempty" yaml:"msg,omitempty"`
+	Comment              []string                                          `yaml:"comment,omitempty" json:"comment,omitempty"`
+	OriginStorage        ObjectAttrs                                       `json:"origin_storage,omitzero" yaml:"origin_storage,omitempty"`
+	Replica              ObjectAttrs                                       `json:"replica,omitzero" yaml:"replica,omitempty"`
+	ReplicaStorage       ObjectAttrs                                       `json:"replica_storage,omitzero" yaml:"replica_storage,omitempty"`
+	Replication          ObjectAttrs                                       `json:"replication,omitzero" yaml:"replication,omitempty"`
+	Snapshot             ObjectAttrs                                       `json:"snapshot,omitzero" yaml:"snapshot,omitempty"`
+	SnapshotStorage      ObjectAttrs                                       `json:"snapshot_storage,omitzero" yaml:"snapshot_storage,omitempty"`
+	OriginItem           ObjectAttrs                                       `json:"origin_item,omitzero" yaml:"origin_item,omitempty"`
 }
 
 var (

@@ -2,6 +2,7 @@ package planmngr
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -11,6 +12,8 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/etag"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/objectid"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/placeholder"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
+	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/gocl/validation"
 	"rn.m.vo7.io/vo7io/m/gocl/value/enum"
 	"rn.m.vo7.io/vo7io/m/gocl/value/poly"
@@ -98,12 +101,13 @@ func (c *RunParams) BindFlagSetPrefix(prefix string, flset *pflag.FlagSet) error
 		&c.RunID,
 		prefix+"run-id",
 		"",
-		"special identifier of this run session"+
-			"\n\tidentifier will be used as part of name of snapshot being created"+
-			"\n\tif not specified explicitly, then will be generated"+
-			"\n\tif specified:"+
-			"\n\t\t* length must be max. "+strconv.FormatInt(int64(metaname.PartPlanRunID.MaxLen()), 10)+" symbol(s)"+
-			"\n\t\t* recommended to use symbols from range [A-Za-z0-9]")
+		"special identifier of this run session:"+
+			"\n\t* used as part of name of snapshot being created"+
+			"\n\t* used as an idempotency key"+
+			"\n\t* generated if not specified explicitly"+
+			"\n\t* must conform:"+
+			"\n\t\t* max. length "+strconv.FormatInt(int64(metaname.PartPlanRunID.MaxLen()), 10)+" symbol(s)"+
+			"\n\t\t* used symbols in range [A-Za-z0-9]")
 
 	return nil
 }
@@ -121,19 +125,21 @@ func (c *RunParams) PrepareUse() error {
 		return err
 	}
 
-	if err := c.Stages.FromString(c.stages); err != nil {
+	if err := c.Stages.FromValsNamesString(c.stages); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func (c *RunParams) Validate(v validation.Validator) error {
-	if c == nil {
-		return nil
-	}
+func (c *RunParams) Validate(v validation.Validator) (err error) {
+	defer func() {
+		if err != nil {
+			err = errs.JoinIfNot(fmt.Errorf("not valid '%s'; %w", typestring.TypeStringForExpr(c), err), errs.ErrBadArgs)
+		}
+	}()
 
-	if c.nameID == "" {
+	if c.nameID == "" && c.NameID.IsZero() {
 		return errors.New("no name ID of plan to run")
 	}
 
@@ -145,7 +151,7 @@ func (c *RunParams) Validate(v validation.Validator) error {
 }
 
 func (v RunParams) String() string {
-	return "(name ID: " + v.NameID.String() +
+	return "(" + v.NameID.String() +
 		", etag: " + v.ETag.String() +
 		", run ID: " + placeholder.UnspecifiedIfEmpty(v.RunID) +
 		", dry run: " + strconv.FormatBool(v.DryRun) + ")"

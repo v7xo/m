@@ -4,14 +4,13 @@ import "io/fs"
 
 //nolint:gofumpt
 const (
-	dstDirDefaultPerm  fs.FileMode = 0o744
-	dstFileDefaultPerm fs.FileMode = 0o644
-	dstFileRWPerm      fs.FileMode = 0o644
+	dstDirDefaultPerm fs.FileMode = 0o744
+	dstFileRWPerm     fs.FileMode = 0o644
 
 	// DeletedSuffix is special name suffix denoting dir/file to be deleted in destination.
 	DeletedSuffix = ".deleted"
 
-	LogScope = "cl_fs-copier"
+	LogScope = "gocl_fscopier"
 )
 
 // Following consts designate specifiers used in names.

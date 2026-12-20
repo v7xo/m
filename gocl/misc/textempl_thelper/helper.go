@@ -34,7 +34,7 @@ func ExecuteFile(t *testing.T, fs iofs.FS, n string, data any) *bytes.Buffer {
 func ExecuteFileToTemp(t *testing.T, fs iofs.FS, src string, data any) string {
 	t.Helper()
 
-	tmpDir := osutil_thelper.MkdirTemp(t, "v7xo-*", osutil.RemoveAll|osutil.RemoveYes)
+	tmpDir := osutil_thelper.MkdirTemp(t, "test_v7xo_gocl_*", osutil.RemoveAll)
 	dst := filepath.Join(tmpDir, "go_text_templ_result")
 
 	ExecuteFileToFile(t, fs, src, dst, data)

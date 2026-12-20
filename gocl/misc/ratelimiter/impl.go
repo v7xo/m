@@ -140,7 +140,7 @@ func (s *impl) waitNext(ctx context.Context, try bool) (ok bool, ts time.Time, e
 	}
 }
 
-func New(opts ...OptionFn) (res Service, err error) {
+func New(opts ...OptionFn) (res Limiter, err error) {
 	defer func() {
 		if err != nil {
 			err = fmt.Errorf("failed to create instance of '%s'; %w", stringsext.TypeStringFor[impl](), err)

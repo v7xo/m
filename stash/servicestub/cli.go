@@ -1,62 +1,69 @@
 package servicestub
 
 import (
+	"errors"
 	"fmt"
 
 	"rn.m.vo7.io/vo7io/m/gocl/conf/confset"
 	"rn.m.vo7.io/vo7io/m/gocl/diag/logext"
 	"rn.m.vo7.io/vo7io/m/gocl/fmtr"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/stash/model"
 	"rn.m.vo7.io/vo7io/m/stash/report"
-	"rn.m.vo7.io/vo7io/m/stash/service/clicontroller"
+	"rn.m.vo7.io/vo7io/m/stash/service/cliplan"
+	"rn.m.vo7.io/vo7io/m/stash/service/cliupgrade"
 	fs_model "rn.m.vo7.io/vo7io/m/stash/storage/fs/model"
 )
 
-// MakeCLIController creates and configures a CLI controller for Stash operations.
+func MakeCLIUpgrade(c confset.Set, l logext.Logger) (cliupgrade.CLIUpgrade, error) {
+	return cliupgrade.Option().Log(l).Make()
+}
+
+// MakeCLIPlan creates and configures a CLI controller for Stash plan operations.
 //
 // This function initializes a CLI controller by:
-// 1. Creating a plan manager using MakePlanManager
-// 2. Creating CLI output formatters using MakeCLIOutputFormatters
-// 3. Building a new CLI controller with the configured dependencies
+//   - Creating a plan manager using MakePlanManager
+//   - Creating CLI output formatters using MakeCLIOutputFormatters
+//   - uilding a new CLI controller with the configured dependencies
 //
 // Parameters:
 //   - c: Configuration set containing all necessary configuration
 //   - l: Logger for diagnostic messages
 //
 // Returns:
-//   - A configured [clicontroller.CLIController] instance ready for use
+//   - A configured [cliplan.CLIPlan] instance ready for use
 //   - An error if any component fails to initialize
 //
 // The function chains together the creation of:
 //   - Plan manager ([MakePlanManager])
 //   - Output formatters ([MakeCLIOutputFormatters])
-//   - CLI controller ([clicontroller.New])
-func MakeCLIController(c confset.Set, l logext.Logger) (clicontroller.CLIController, error) {
+//   - CLI controller ([cliplan.New])
+func MakeCLIPlan(c confset.Set, l logext.Logger) (cliplan.CLIPlan, error) {
 	outputFmtrs, err := MakeCLIOutputFormatters(c, l)
 	if err != nil {
 		return nil, err
 	}
 
-	opts := clicontroller.Option().
+	opts := cliplan.Option().
 		ConfSet(c).
 		OutputFormatters(outputFmtrs).
 		Log(l)
 
-	cliConf, err := c.Confs().Get[*clicontroller.Conf]()
+	cliConf, err := c.Confs().Get[*cliplan.Conf]()
 	if err != nil {
 		return nil, err
 	}
 
 	switch {
-	case cliConf.Context.IsZero():
+	case cliConf.Context.IsLocal():
 		planMngr, err := MakePlanManager(c, l)
 		if err != nil {
 			return nil, err
 		}
 
 		opts = opts.PlanManager(planMngr)
-	case cliConf.Context.Equal(clicontroller.ContextDaemon()):
+	case cliConf.Context.IsDaemon():
 		planClient, err := MakeGRPCPlanClient(c, l)
 		if err != nil {
 			return nil, err
@@ -67,7 +74,7 @@ func MakeCLIController(c confset.Set, l logext.Logger) (clicontroller.CLIControl
 		return nil, fmt.Errorf("%w; unknown/unsupported context '%s'", errs.ErrNotSupported, cliConf.Context)
 	}
 
-	return clicontroller.New(opts)
+	return cliplan.New(opts)
 }
 
 // MakeCLIOutputFormatters creates and configures a formatter set for CLI output.
@@ -94,7 +101,11 @@ func MakeCLIController(c confset.Set, l logext.Logger) (clicontroller.CLIControl
 // needed (e.g., model.PlanList to fs_model.PlanList).
 func MakeCLIOutputFormatters(c confset.Set, l logext.Logger) (*fmtr.Set, error) {
 	conf, err := c.Confs().Get[*fmtr.OutputFormatConf]()
-	if err != nil {
+	if errors.Is(err, errs.ErrNotFound) {
+		l.Warn(contextext.AppShutdownOrBg()).Err(err).Msgf("no required configuration of output formatting, default formatters set will be used")
+
+		return fmtr.Default(), nil
+	} else if err != nil {
 		return nil, err
 	}
 
@@ -105,6 +116,7 @@ func MakeCLIOutputFormatters(c confset.Set, l logext.Logger) (*fmtr.Set, error) 
 		if conf.Code == fmtr.CodeYAML {
 			newSet = newSet.
 				Register(fmtr.Option[fs_model.PlanList]()).
+				Register(fmtr.Option[model.PlanBriefList]()).
 				Register(fmtr.Option[model.PlanList]().Map(func(in model.PlanList) (o fs_model.PlanList, _ error) { return o, o.FromDomain(in) }))
 		}
 

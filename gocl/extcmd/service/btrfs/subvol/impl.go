@@ -417,7 +417,7 @@ func (s *impl) Create(ctx context.Context, path string) (err error) {
 }
 
 func (s *impl) findNew(ctx context.Context, path string, lastGen int64) iter.Seq2[int, mayberr.Of[Change]] {
-	outter := fmt.Errorf("failed to gather BTRFS subvolume changes (path '%s') since specified genetation ID '%d'", path, lastGen)
+	outer := fmt.Errorf("failed to gather BTRFS subvolume changes (path '%s') since specified genetation ID '%d'", path, lastGen)
 
 	return func(yield func(int, mayberr.Of[Change]) bool) {
 		p := execext.CmdTextOut{
@@ -434,12 +434,12 @@ func (s *impl) findNew(ctx context.Context, path string, lastGen int64) iter.Seq
 
 			switch {
 			case line.HasErr():
-				next = mayberr.Err[Change](fmt.Errorf("%w; failed to read next line '%d'; %w", outter, lineNum, line.Err()))
+				next = mayberr.Err[Change](fmt.Errorf("%w; failed to read next line '%d'; %w", outer, lineNum, line.Err()))
 			default:
 				change := Change{}
 
 				if parseErr := change.FromBtrfsSubvolumeFindNewOutputLine(line.MustVal()); parseErr != nil {
-					next = mayberr.Err[Change](fmt.Errorf("%w; failed to read next line '%d'; %w", outter, lineNum, parseErr))
+					next = mayberr.Err[Change](fmt.Errorf("%w; failed to read next line '%d'; %w", outer, lineNum, parseErr))
 
 					break
 				}

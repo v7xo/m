@@ -34,10 +34,10 @@ type Name string
 
 const (
 	NameUnspecified   = Name("")
-	NameCorrelationID = Name("X-Correlation-Id")
-	NameTraceParent   = Name("traceparent")
 	NameContentType   = Name("Content-Type")
+	NameCorrelationID = Name("X-Correlation-Id")
 	NameSchemaVersion = Name("X-Schema-Version")
+	NameTraceParent   = Name("X-Trace-Parent")
 )
 
 func (v Name) IsContentType() bool { return strings.EqualFold(string(v), string(NameContentType)) }

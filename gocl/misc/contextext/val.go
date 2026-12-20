@@ -4,27 +4,42 @@ import (
 	"context"
 	"fmt"
 
+	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 )
 
-func Val[T any](ctx context.Context, key Key) (res T, ok bool, err error) {
+func Val[V any](ctx context.Context, k Key) (V, bool, error) {
+	var zero V
+
 	if ctx == nil {
-		return
+		return zero, false, nil
 	}
 
-	switch v := ctx.Value(key).(type) {
-	case T:
-		res, ok = v, true
+	switch v := ctx.Value(k).(type) {
+	case V:
+		return v, true, nil
 	case nil:
-		break
+		return zero, false, nil
 	default:
-		err = fmt.Errorf(
-			"such type of context's value is not expected; value key: %s; actual value type: %T; expected value type: %T; err: %w",
-			key,
-			v,
-			res,
-			errs.ErrUnexpectedTypeOfValueInContext)
+		return zero,
+			false,
+			fmt.Errorf("%w; such type '%s' of value in context (key '%s') is not expected, expected '%s'",
+				errs.ErrUnexpectedTypeOfValueInContext,
+				typestring.TypeStringOfVal(v),
+				k,
+				typestring.TypeStringForExpr(zero))
+	}
+}
+
+func Val2[V any](ctx context.Context, k Key, dst *V) (bool, error) {
+	val, ok, err := Val[V](ctx, k)
+	if err != nil {
+		return false, err
+	} else if !ok {
+		return false, nil
 	}
 
-	return
+	*dst = val
+
+	return true, nil
 }

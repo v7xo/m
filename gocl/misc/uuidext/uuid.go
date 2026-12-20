@@ -42,12 +42,11 @@ func (v *UUID) FromProto(in *pbt.UUIDV1) (err error) {
 
 	switch oneof := in.GetValOneof().(type) {
 	case *pbt.UUIDV1_Bin:
-		cp, parseErr := uuid.ParseBytes(oneof.Bin)
-		if parseErr != nil {
-			return parseErr
+		if len(oneof.Bin) != len(uuid.Nil) {
+			return fmt.Errorf("invalid UUID length '%d', '%d' expected", len(oneof.Bin), len(uuid.Nil))
 		}
 
-		*v = UUID(cp)
+		*v = UUID(slices.Clone(oneof.Bin))
 	case *pbt.UUIDV1_Hex:
 		cp, parseErr := uuid.Parse(oneof.Hex)
 		if parseErr != nil {

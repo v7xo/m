@@ -9,7 +9,7 @@ package grpcapi
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
+	_ "google.golang.org/protobuf/types/known/wrapperspb"
 	reflect "reflect"
 	types "rn.m.vo7.io/vo7io/m/gocl/pbt/types"
 	sync "sync"
@@ -265,22 +265,26 @@ type PlanRunRequest struct {
 	// Indicates whether to run in 'dry run' mode.
 	//
 	// Such mode assumes that no any write opeations on storage will be performed (no new snapshot, no snapshot/replica deletion, etc)
-	DryRun *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
+	DryRun bool `protobuf:"varint,1,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
 	// Indicates whether to acquire lock before run the plan.
-	NotAcquireLock *wrapperspb.BoolValue `protobuf:"bytes,2,opt,name=not_acquire_lock,json=notAcquireLock,proto3" json:"not_acquire_lock,omitempty"`
+	NotAcquireLock bool `protobuf:"varint,2,opt,name=not_acquire_lock,json=notAcquireLock,proto3" json:"not_acquire_lock,omitempty"`
+	// Indicates whether to report a progress.
+	Progress bool `protobuf:"varint,3,opt,name=progress,proto3" json:"progress,omitempty"`
 	// Name ID of plan to run.
-	NameId string `protobuf:"bytes,3,opt,name=name_id,json=nameId,proto3" json:"name_id,omitempty"`
+	NameId string `protobuf:"bytes,4,opt,name=name_id,json=nameId,proto3" json:"name_id,omitempty"`
 	// Any text to be added to run report.
-	Comment string `protobuf:"bytes,4,opt,name=comment,proto3" json:"comment,omitempty"`
+	Comment string `protobuf:"bytes,5,opt,name=comment,proto3" json:"comment,omitempty"`
 	// Special identifier of this run session.
 	//
 	// Identifier will be used as part of name of snapshot being created.
-	RunId string `protobuf:"bytes,5,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	RunId string `protobuf:"bytes,6,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// Comma separated list of stages to run.
+	Stages string `protobuf:"bytes,7,opt,name=stages,proto3" json:"stages,omitempty"`
 	// Version (e-tag) of plan (base64 format).
 	//
 	// If not specified then current version will be used.
-	// Used to ensure miss of changes in plan on start to run
-	Etag          []byte `protobuf:"bytes,6,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Used to ensure miss of changes in plan on start to run.
+	Etag          []byte `protobuf:"bytes,8,opt,name=etag,proto3" json:"etag,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -315,18 +319,25 @@ func (*PlanRunRequest) Descriptor() ([]byte, []int) {
 	return file_api_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *PlanRunRequest) GetDryRun() *wrapperspb.BoolValue {
+func (x *PlanRunRequest) GetDryRun() bool {
 	if x != nil {
 		return x.DryRun
 	}
-	return nil
+	return false
 }
 
-func (x *PlanRunRequest) GetNotAcquireLock() *wrapperspb.BoolValue {
+func (x *PlanRunRequest) GetNotAcquireLock() bool {
 	if x != nil {
 		return x.NotAcquireLock
 	}
-	return nil
+	return false
+}
+
+func (x *PlanRunRequest) GetProgress() bool {
+	if x != nil {
+		return x.Progress
+	}
+	return false
 }
 
 func (x *PlanRunRequest) GetNameId() string {
@@ -350,6 +361,13 @@ func (x *PlanRunRequest) GetRunId() string {
 	return ""
 }
 
+func (x *PlanRunRequest) GetStages() string {
+	if x != nil {
+		return x.Stages
+	}
+	return ""
+}
+
 func (x *PlanRunRequest) GetEtag() []byte {
 	if x != nil {
 		return x.Etag
@@ -357,9 +375,14 @@ func (x *PlanRunRequest) GetEtag() []byte {
 	return nil
 }
 
-// Event describing the status of plan run process.
+// PlanRunEvent represents an event describing the progress of plan run process.
 type PlanRunEvent struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Event:
+	//
+	//	*PlanRunEvent_Detail
+	//	*PlanRunEvent_Report
+	Event         isPlanRunEvent_Event `protobuf_oneof:"event"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -394,6 +417,185 @@ func (*PlanRunEvent) Descriptor() ([]byte, []int) {
 	return file_api_proto_rawDescGZIP(), []int{7}
 }
 
+func (x *PlanRunEvent) GetEvent() isPlanRunEvent_Event {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *PlanRunEvent) GetDetail() *PlanRunEventReportDetail {
+	if x != nil {
+		if x, ok := x.Event.(*PlanRunEvent_Detail); ok {
+			return x.Detail
+		}
+	}
+	return nil
+}
+
+func (x *PlanRunEvent) GetReport() *PlanRunEventReport {
+	if x != nil {
+		if x, ok := x.Event.(*PlanRunEvent_Report); ok {
+			return x.Report
+		}
+	}
+	return nil
+}
+
+type isPlanRunEvent_Event interface {
+	isPlanRunEvent_Event()
+}
+
+type PlanRunEvent_Detail struct {
+	// Report detail.
+	Detail *PlanRunEventReportDetail `protobuf:"bytes,1,opt,name=detail,proto3,oneof"`
+}
+
+type PlanRunEvent_Report struct {
+	// Report.
+	Report *PlanRunEventReport `protobuf:"bytes,2,opt,name=report,proto3,oneof"`
+}
+
+func (*PlanRunEvent_Detail) isPlanRunEvent_Event() {}
+
+func (*PlanRunEvent_Report) isPlanRunEvent_Event() {}
+
+// PlanRunEventReportDetail represents an event describing a new report detail occurred during plan run.
+type PlanRunEventReportDetail struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*PlanRunEventReportDetail_Yaml
+	Payload       isPlanRunEventReportDetail_Payload `protobuf_oneof:"payload"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlanRunEventReportDetail) Reset() {
+	*x = PlanRunEventReportDetail{}
+	mi := &file_api_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlanRunEventReportDetail) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlanRunEventReportDetail) ProtoMessage() {}
+
+func (x *PlanRunEventReportDetail) ProtoReflect() protoreflect.Message {
+	mi := &file_api_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlanRunEventReportDetail.ProtoReflect.Descriptor instead.
+func (*PlanRunEventReportDetail) Descriptor() ([]byte, []int) {
+	return file_api_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PlanRunEventReportDetail) GetPayload() isPlanRunEventReportDetail_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *PlanRunEventReportDetail) GetYaml() []byte {
+	if x != nil {
+		if x, ok := x.Payload.(*PlanRunEventReportDetail_Yaml); ok {
+			return x.Yaml
+		}
+	}
+	return nil
+}
+
+type isPlanRunEventReportDetail_Payload interface {
+	isPlanRunEventReportDetail_Payload()
+}
+
+type PlanRunEventReportDetail_Yaml struct {
+	// YAML payload representing detail.
+	Yaml []byte `protobuf:"bytes,1,opt,name=yaml,proto3,oneof"`
+}
+
+func (*PlanRunEventReportDetail_Yaml) isPlanRunEventReportDetail_Payload() {}
+
+// PlanRunEventReport represents an event describing a full report of plan run.
+type PlanRunEventReport struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*PlanRunEventReport_Yaml
+	Payload       isPlanRunEventReport_Payload `protobuf_oneof:"payload"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlanRunEventReport) Reset() {
+	*x = PlanRunEventReport{}
+	mi := &file_api_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlanRunEventReport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlanRunEventReport) ProtoMessage() {}
+
+func (x *PlanRunEventReport) ProtoReflect() protoreflect.Message {
+	mi := &file_api_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlanRunEventReport.ProtoReflect.Descriptor instead.
+func (*PlanRunEventReport) Descriptor() ([]byte, []int) {
+	return file_api_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PlanRunEventReport) GetPayload() isPlanRunEventReport_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *PlanRunEventReport) GetYaml() []byte {
+	if x != nil {
+		if x, ok := x.Payload.(*PlanRunEventReport_Yaml); ok {
+			return x.Yaml
+		}
+	}
+	return nil
+}
+
+type isPlanRunEventReport_Payload interface {
+	isPlanRunEventReport_Payload()
+}
+
+type PlanRunEventReport_Yaml struct {
+	// YAML payload representing detail.
+	Yaml []byte `protobuf:"bytes,1,opt,name=yaml,proto3,oneof"`
+}
+
+func (*PlanRunEventReport_Yaml) isPlanRunEventReport_Payload() {}
+
 // Request message to list plans in brief form.
 type PlanBriefListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -403,7 +605,7 @@ type PlanBriefListRequest struct {
 
 func (x *PlanBriefListRequest) Reset() {
 	*x = PlanBriefListRequest{}
-	mi := &file_api_proto_msgTypes[8]
+	mi := &file_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -415,7 +617,7 @@ func (x *PlanBriefListRequest) String() string {
 func (*PlanBriefListRequest) ProtoMessage() {}
 
 func (x *PlanBriefListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[8]
+	mi := &file_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -428,7 +630,7 @@ func (x *PlanBriefListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanBriefListRequest.ProtoReflect.Descriptor instead.
 func (*PlanBriefListRequest) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{8}
+	return file_api_proto_rawDescGZIP(), []int{10}
 }
 
 // Response message of listing the plans in brief form.
@@ -442,7 +644,7 @@ type PlanBriefListResponse struct {
 
 func (x *PlanBriefListResponse) Reset() {
 	*x = PlanBriefListResponse{}
-	mi := &file_api_proto_msgTypes[9]
+	mi := &file_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -454,7 +656,7 @@ func (x *PlanBriefListResponse) String() string {
 func (*PlanBriefListResponse) ProtoMessage() {}
 
 func (x *PlanBriefListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[9]
+	mi := &file_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -467,7 +669,7 @@ func (x *PlanBriefListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanBriefListResponse.ProtoReflect.Descriptor instead.
 func (*PlanBriefListResponse) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{9}
+	return file_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PlanBriefListResponse) GetItems() []*PlanBrief {
@@ -494,7 +696,7 @@ type PlanBrief struct {
 
 func (x *PlanBrief) Reset() {
 	*x = PlanBrief{}
-	mi := &file_api_proto_msgTypes[10]
+	mi := &file_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -506,7 +708,7 @@ func (x *PlanBrief) String() string {
 func (*PlanBrief) ProtoMessage() {}
 
 func (x *PlanBrief) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[10]
+	mi := &file_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -519,7 +721,7 @@ func (x *PlanBrief) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanBrief.ProtoReflect.Descriptor instead.
 func (*PlanBrief) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{10}
+	return file_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PlanBrief) GetNameId() string {
@@ -562,15 +764,26 @@ const file_api_proto_rawDesc = "" +
 	"\x1bExportedStorageOpenResponse\"6\n" +
 	"\x1bExportedStorageCloseRequest\x12\x17\n" +
 	"\aname_id\x18\x01 \x01(\tR\x06nameId\"\x1e\n" +
-	"\x1cExportedStorageCloseResponse\"\xe9\x01\n" +
-	"\x0ePlanRunRequest\x123\n" +
-	"\adry_run\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x06dryRun\x12D\n" +
-	"\x10not_acquire_lock\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueR\x0enotAcquireLock\x12\x17\n" +
-	"\aname_id\x18\x03 \x01(\tR\x06nameId\x12\x18\n" +
-	"\acomment\x18\x04 \x01(\tR\acomment\x12\x15\n" +
-	"\x06run_id\x18\x05 \x01(\tR\x05runId\x12\x12\n" +
-	"\x04etag\x18\x06 \x01(\fR\x04etag\"\x0e\n" +
-	"\fPlanRunEvent\"\x16\n" +
+	"\x1cExportedStorageCloseResponse\"\xe5\x01\n" +
+	"\x0ePlanRunRequest\x12\x17\n" +
+	"\adry_run\x18\x01 \x01(\bR\x06dryRun\x12(\n" +
+	"\x10not_acquire_lock\x18\x02 \x01(\bR\x0enotAcquireLock\x12\x1a\n" +
+	"\bprogress\x18\x03 \x01(\bR\bprogress\x12\x17\n" +
+	"\aname_id\x18\x04 \x01(\tR\x06nameId\x12\x18\n" +
+	"\acomment\x18\x05 \x01(\tR\acomment\x12\x15\n" +
+	"\x06run_id\x18\x06 \x01(\tR\x05runId\x12\x16\n" +
+	"\x06stages\x18\a \x01(\tR\x06stages\x12\x12\n" +
+	"\x04etag\x18\b \x01(\fR\x04etag\"\xa3\x01\n" +
+	"\fPlanRunEvent\x12G\n" +
+	"\x06detail\x18\x01 \x01(\v2-.v7xo.kili.stash.api.PlanRunEventReportDetailH\x00R\x06detail\x12A\n" +
+	"\x06report\x18\x02 \x01(\v2'.v7xo.kili.stash.api.PlanRunEventReportH\x00R\x06reportB\a\n" +
+	"\x05event\";\n" +
+	"\x18PlanRunEventReportDetail\x12\x14\n" +
+	"\x04yaml\x18\x01 \x01(\fH\x00R\x04yamlB\t\n" +
+	"\apayload\"5\n" +
+	"\x12PlanRunEventReport\x12\x14\n" +
+	"\x04yaml\x18\x01 \x01(\fH\x00R\x04yamlB\t\n" +
+	"\apayload\"\x16\n" +
 	"\x14PlanBriefListRequest\"M\n" +
 	"\x15PlanBriefListResponse\x124\n" +
 	"\x05items\x18\x01 \x03(\v2\x1e.v7xo.kili.stash.api.PlanBriefR\x05items\"\x84\x01\n" +
@@ -602,7 +815,7 @@ func file_api_proto_rawDescGZIP() []byte {
 	return file_api_proto_rawDescData
 }
 
-var file_api_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_api_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_api_proto_goTypes = []any{
 	(*ExportedStorageListRequest)(nil),   // 0: v7xo.kili.stash.api.ExportedStorageListRequest
 	(*ExportedStorageListResponse)(nil),  // 1: v7xo.kili.stash.api.ExportedStorageListResponse
@@ -612,33 +825,34 @@ var file_api_proto_goTypes = []any{
 	(*ExportedStorageCloseResponse)(nil), // 5: v7xo.kili.stash.api.ExportedStorageCloseResponse
 	(*PlanRunRequest)(nil),               // 6: v7xo.kili.stash.api.PlanRunRequest
 	(*PlanRunEvent)(nil),                 // 7: v7xo.kili.stash.api.PlanRunEvent
-	(*PlanBriefListRequest)(nil),         // 8: v7xo.kili.stash.api.PlanBriefListRequest
-	(*PlanBriefListResponse)(nil),        // 9: v7xo.kili.stash.api.PlanBriefListResponse
-	(*PlanBrief)(nil),                    // 10: v7xo.kili.stash.api.PlanBrief
-	(*wrapperspb.BoolValue)(nil),         // 11: google.protobuf.BoolValue
-	(*types.UUIDV1)(nil),                 // 12: v7xo.protobuf.UUIDV1
-	(*types.EchoV1Request)(nil),          // 13: v7xo.protobuf.EchoV1Request
-	(*types.EchoV1Response)(nil),         // 14: v7xo.protobuf.EchoV1Response
+	(*PlanRunEventReportDetail)(nil),     // 8: v7xo.kili.stash.api.PlanRunEventReportDetail
+	(*PlanRunEventReport)(nil),           // 9: v7xo.kili.stash.api.PlanRunEventReport
+	(*PlanBriefListRequest)(nil),         // 10: v7xo.kili.stash.api.PlanBriefListRequest
+	(*PlanBriefListResponse)(nil),        // 11: v7xo.kili.stash.api.PlanBriefListResponse
+	(*PlanBrief)(nil),                    // 12: v7xo.kili.stash.api.PlanBrief
+	(*types.UUIDV1)(nil),                 // 13: v7xo.protobuf.UUIDV1
+	(*types.EchoV1Request)(nil),          // 14: v7xo.protobuf.EchoV1Request
+	(*types.EchoV1Response)(nil),         // 15: v7xo.protobuf.EchoV1Response
 }
 var file_api_proto_depIdxs = []int32{
-	11, // 0: v7xo.kili.stash.api.PlanRunRequest.dry_run:type_name -> google.protobuf.BoolValue
-	11, // 1: v7xo.kili.stash.api.PlanRunRequest.not_acquire_lock:type_name -> google.protobuf.BoolValue
-	10, // 2: v7xo.kili.stash.api.PlanBriefListResponse.items:type_name -> v7xo.kili.stash.api.PlanBrief
-	12, // 3: v7xo.kili.stash.api.PlanBrief.uuid:type_name -> v7xo.protobuf.UUIDV1
-	13, // 4: v7xo.kili.stash.api.ExportedStorageService.EchoV1:input_type -> v7xo.protobuf.EchoV1Request
+	8,  // 0: v7xo.kili.stash.api.PlanRunEvent.detail:type_name -> v7xo.kili.stash.api.PlanRunEventReportDetail
+	9,  // 1: v7xo.kili.stash.api.PlanRunEvent.report:type_name -> v7xo.kili.stash.api.PlanRunEventReport
+	12, // 2: v7xo.kili.stash.api.PlanBriefListResponse.items:type_name -> v7xo.kili.stash.api.PlanBrief
+	13, // 3: v7xo.kili.stash.api.PlanBrief.uuid:type_name -> v7xo.protobuf.UUIDV1
+	14, // 4: v7xo.kili.stash.api.ExportedStorageService.EchoV1:input_type -> v7xo.protobuf.EchoV1Request
 	0,  // 5: v7xo.kili.stash.api.ExportedStorageService.ExportedStorageList:input_type -> v7xo.kili.stash.api.ExportedStorageListRequest
 	2,  // 6: v7xo.kili.stash.api.ExportedStorageService.ExportedStorageOpen:input_type -> v7xo.kili.stash.api.ExportedStorageOpenRequest
 	4,  // 7: v7xo.kili.stash.api.ExportedStorageService.ExportedStorageClose:input_type -> v7xo.kili.stash.api.ExportedStorageCloseRequest
-	13, // 8: v7xo.kili.stash.api.PlanService.EchoV1:input_type -> v7xo.protobuf.EchoV1Request
+	14, // 8: v7xo.kili.stash.api.PlanService.EchoV1:input_type -> v7xo.protobuf.EchoV1Request
 	6,  // 9: v7xo.kili.stash.api.PlanService.Run:input_type -> v7xo.kili.stash.api.PlanRunRequest
-	8,  // 10: v7xo.kili.stash.api.PlanService.BriefList:input_type -> v7xo.kili.stash.api.PlanBriefListRequest
-	14, // 11: v7xo.kili.stash.api.ExportedStorageService.EchoV1:output_type -> v7xo.protobuf.EchoV1Response
+	10, // 10: v7xo.kili.stash.api.PlanService.BriefList:input_type -> v7xo.kili.stash.api.PlanBriefListRequest
+	15, // 11: v7xo.kili.stash.api.ExportedStorageService.EchoV1:output_type -> v7xo.protobuf.EchoV1Response
 	1,  // 12: v7xo.kili.stash.api.ExportedStorageService.ExportedStorageList:output_type -> v7xo.kili.stash.api.ExportedStorageListResponse
 	3,  // 13: v7xo.kili.stash.api.ExportedStorageService.ExportedStorageOpen:output_type -> v7xo.kili.stash.api.ExportedStorageOpenResponse
 	5,  // 14: v7xo.kili.stash.api.ExportedStorageService.ExportedStorageClose:output_type -> v7xo.kili.stash.api.ExportedStorageCloseResponse
-	14, // 15: v7xo.kili.stash.api.PlanService.EchoV1:output_type -> v7xo.protobuf.EchoV1Response
+	15, // 15: v7xo.kili.stash.api.PlanService.EchoV1:output_type -> v7xo.protobuf.EchoV1Response
 	7,  // 16: v7xo.kili.stash.api.PlanService.Run:output_type -> v7xo.kili.stash.api.PlanRunEvent
-	9,  // 17: v7xo.kili.stash.api.PlanService.BriefList:output_type -> v7xo.kili.stash.api.PlanBriefListResponse
+	11, // 17: v7xo.kili.stash.api.PlanService.BriefList:output_type -> v7xo.kili.stash.api.PlanBriefListResponse
 	11, // [11:18] is the sub-list for method output_type
 	4,  // [4:11] is the sub-list for method input_type
 	4,  // [4:4] is the sub-list for extension type_name
@@ -651,13 +865,23 @@ func file_api_proto_init() {
 	if File_api_proto != nil {
 		return
 	}
+	file_api_proto_msgTypes[7].OneofWrappers = []any{
+		(*PlanRunEvent_Detail)(nil),
+		(*PlanRunEvent_Report)(nil),
+	}
+	file_api_proto_msgTypes[8].OneofWrappers = []any{
+		(*PlanRunEventReportDetail_Yaml)(nil),
+	}
+	file_api_proto_msgTypes[9].OneofWrappers = []any{
+		(*PlanRunEventReport_Yaml)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_proto_rawDesc), len(file_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

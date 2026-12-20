@@ -14,21 +14,24 @@ import (
 
 type (
 	Progress[T any] interface {
+		// Report pushes progress change value.
+		//
+		// Any implementation must be non blocking.
 		Report(val T)
 	}
 
 	of[T any] struct {
 		_ noCopy
 
-		handler          func(T)
-		stop             context.Context
+		receiver         func(T)
+		stopDelivery     context.Context
 		stopSig          context.CancelFunc
 		mu               *sync.Mutex
 		awakeDeliverySig *atomic.Pointer[chan struct{}]
-		stopDone         *atomic.Pointer[chan struct{}]
+		deliveryDone     *atomic.Pointer[chan struct{}]
 		buf              []T
-		read             int
-		write            int
+		readPos          int
+		writePos         int
 		cap              int
 		readAvail        int
 	}
@@ -41,33 +44,33 @@ var _ Progress[struct{}] = &of[struct{}]{}
 func (*noCopy) Lock()   {}
 func (*noCopy) Unlock() {}
 
-func (s *of[T]) Stop(wait bool) {
+func (s *of[T]) StopDelivery(wait bool) {
 	s.stopSig()
 
 	if !wait {
 		return
 	}
 
-	var waitOn, newWait chan struct{}
+	var waitOn, newWaitOn chan struct{}
 
 	for {
-		curr := s.stopDone.Load()
+		curr := s.deliveryDone.Load()
 		if curr != nil {
 			waitOn = *curr
 
-			if newWait != nil {
-				close(newWait)
+			if newWaitOn != nil {
+				close(newWaitOn)
 			}
 
 			break
 		}
 
-		if newWait == nil {
-			newWait = make(chan struct{})
+		if newWaitOn == nil {
+			newWaitOn = make(chan struct{})
 		}
 
-		if s.stopDone.CompareAndSwap(curr, &newWait) {
-			waitOn = newWait
+		if s.deliveryDone.CompareAndSwap(curr, &newWaitOn) {
+			waitOn = newWaitOn
 
 			break
 		}
@@ -85,11 +88,11 @@ func (s *of[T]) Report(val T) {
 		return
 	}
 
-	s.buf[s.write] = val
-	s.write = (s.write + 1) % s.cap
+	s.buf[s.writePos] = val
+	s.writePos = (s.writePos + 1) % s.cap
 
 	if s.readAvail == s.cap {
-		s.read = (s.read + 1) % s.cap
+		s.readPos = (s.readPos + 1) % s.cap
 	} else {
 		s.readAvail++
 	}
@@ -119,9 +122,9 @@ func (s *of[T]) consume() (T, bool) {
 	}
 
 	s.readAvail--
-	val = s.buf[s.read]
-	s.buf[s.read] = zero
-	s.read = (s.read + 1) % s.cap
+	val = s.buf[s.readPos]
+	s.buf[s.readPos] = zero
+	s.readPos = (s.readPos + 1) % s.cap
 
 	s.mu.Unlock()
 
@@ -130,19 +133,19 @@ func (s *of[T]) consume() (T, bool) {
 
 func (s *of[T]) doDelivery() {
 	defer func() {
-		stopDone := make(chan struct{})
+		newDeliveryDone := make(chan struct{})
 
 		for {
-			curr := s.stopDone.Load()
+			curr := s.deliveryDone.Load()
 			if curr != nil {
-				close(stopDone)
+				close(newDeliveryDone)
 				close(*curr)
 
 				return
 			}
 
-			if s.stopDone.CompareAndSwap(curr, &stopDone) {
-				close(stopDone)
+			if s.deliveryDone.CompareAndSwap(curr, &newDeliveryDone) {
+				close(newDeliveryDone)
 
 				return
 			}
@@ -166,7 +169,7 @@ func (s *of[T]) doDelivery() {
 
 	for {
 		select {
-		case <-s.stop.Done():
+		case <-s.stopDelivery.Done():
 			stopFn()
 
 			return
@@ -182,10 +185,10 @@ func (s *of[T]) doDelivery() {
 			for {
 				val, ok := s.consume()
 				if ok {
-					s.handler(val)
+					s.receiver(val)
 
 					select {
-					case <-s.stop.Done():
+					case <-s.stopDelivery.Done():
 						stopFn()
 
 						return
@@ -197,7 +200,7 @@ func (s *of[T]) doDelivery() {
 
 				break
 			}
-		case <-s.stop.Done():
+		case <-s.stopDelivery.Done():
 			stopFn()
 
 			return
@@ -216,7 +219,7 @@ func New[T any](opts ...OptionFn[T]) (_ *of[T], err error) {
 		awakeDeliverySig: &atomic.Pointer[chan struct{}]{},
 		cap:              DefaultCapacity,
 		mu:               &sync.Mutex{},
-		stopDone:         &atomic.Pointer[chan struct{}]{},
+		deliveryDone:     &atomic.Pointer[chan struct{}]{},
 	}
 	if err = fopt.Apply(res, opts...); err != nil {
 		return nil, err
@@ -226,14 +229,14 @@ func New[T any](opts ...OptionFn[T]) (_ *of[T], err error) {
 		return nil, errors.New("buffer capacity can't be less than one")
 	}
 
-	if res.handler == nil {
-		return nil, errors.New("no handler function specified (nil)")
+	if res.receiver == nil {
+		return nil, errors.New("no receiver function specified (nil)")
 	}
 
-	if res.stop == nil {
-		res.stop, res.stopSig = context.WithCancel(contextext.AppGracefulEnd(nil))
+	if res.stopDelivery == nil {
+		res.stopDelivery, res.stopSig = context.WithCancel(contextext.AppGracefulEnd(nil))
 	} else {
-		res.stop, res.stopSig = context.WithCancel(res.stop)
+		res.stopDelivery, res.stopSig = context.WithCancel(res.stopDelivery)
 	}
 
 	res.buf = make([]T, res.cap)

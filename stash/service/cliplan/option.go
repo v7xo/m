@@ -1,4 +1,4 @@
-package clicontroller
+package cliplan
 
 import (
 	"rn.m.vo7.io/vo7io/m/gocl/conf/confset"
@@ -28,5 +28,7 @@ func (o OptionFn) PlanClient(val stash.PlanClient) OptionFn {
 func (o OptionFn) OutputFormatters(val *fmtr.Set) OptionFn {
 	return fopt.Chain(o, func(t *impl) { t.outputFmtrs = val })
 }
+
+func (o OptionFn) Make() (CLIPlan, error) { return New(o) }
 
 func Option() OptionFn { return fopt.Nop[impl] }

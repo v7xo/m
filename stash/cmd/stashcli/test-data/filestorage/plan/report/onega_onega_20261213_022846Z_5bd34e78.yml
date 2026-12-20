@@ -1,0 +1,2796 @@
+start_time: 2026-12-13T05:28:46.220499636+03:00
+run_params:
+  .data:
+    name_id: onega
+    run_id: 5bd34e78
+    stages:
+      - pre
+      - snapshot
+      - replication
+      - replica_retention
+      - snapshot_retention
+      - post
+    dry_run: true
+    not_acquire_run_lock: true
+    progress: true
+  .type: stash/service/plan/run_params
+---
+.data:
+  time: 2026-12-13T05:28:46.222444376+03:00
+  msg: succeeded to run stage 'pre (run ID 5bd34e78)'
+  tags: dry_run
+.type: stash/report_detail/common
+---
+.data:
+  time: 2026-12-13T05:28:46.362856219+03:00
+  msg: no need to make snapshot(s)
+  tags: no_changes_origin_item,dry_run
+  comment:
+    - 'no need to make snapshot(s) for origin item ''(ws, 0c7be6ba-da40-7844-99ba-ed747a7acd5f, generation: 1953675, object type: {Summary, rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol})'', both latest snapshot ''(onega_ws_10000000beeffeedcafe000000000000_0c7be6bada40784499baed747a7acd5f_20261127T004708Z_c2a28d6b_0841508002000020, generation: 1953675)'' and origin item belong to the same change generation ''1953675'' (origin item not differs from latest snapshot)'
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+  origin_storage:
+    name: juba-btrfs
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.36292282+03:00
+  msg: no need to make snapshot(s)
+  tags: no_changes_origin_item,dry_run
+  comment:
+    - 'no need to make snapshot(s) for origin item ''(ws-media-video, 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb, generation: 1953676, object type: {Summary, rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol})'', both latest snapshot ''(onega_ws-media-video_10000000beeffeedcafe000000000000_15a4cb40cff22a489e5c74aa857fbbcb_20261127T004708Z_c2a28d6b_0841d08102000020, generation: 1953676)'' and origin item belong to the same change generation ''1953676'' (origin item not differs from latest snapshot)'
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+  origin_storage:
+    name: juba-btrfs
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.362969844+03:00
+  msg: no need to make snapshot(s)
+  tags: no_changes_origin_item,dry_run
+  comment:
+    - 'no need to make snapshot(s) for origin item ''(ws-tool, 6702907e-cc16-f94a-be30-7486632ad662, generation: 2002078, object type: {Summary, rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol})'', both latest snapshot ''(onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261211T235924Z_8e4a7fc8_0841f08002000020, generation: 2002078)'' and origin item belong to the same change generation ''2002078'' (origin item not differs from latest snapshot)'
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+  origin_storage:
+    name: juba-btrfs
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.363019158+03:00
+  msg: no need to make snapshot(s)
+  tags: no_changes_origin_item,dry_run
+  comment:
+    - 'no need to make snapshot(s) for origin item ''(ws-sys-etc, 81cfb59d-27cb-b74a-b496-7d9dc7127de8, generation: 1930087, object type: {Summary, rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol})'', both latest snapshot ''(onega_ws-sys-etc_10000000beeffeedcafe000000000000_81cfb59d27cbb74ab4967d9dc7127de8_20261118T214037Z_834e7ebe_0841508102000020, generation: 1930087)'' and origin item belong to the same change generation ''1930087'' (origin item not differs from latest snapshot)'
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+  origin_storage:
+    name: juba-btrfs
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.363080093+03:00
+  msg: no need to make snapshot(s)
+  tags: no_changes_origin_item,dry_run
+  comment:
+    - 'no need to make snapshot(s) for origin item ''(ws-media-picture, 93c8412b-da80-2644-b42f-69ce13098cd6, generation: 1999282, object type: {Summary, rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol})'', both latest snapshot ''(onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261211T004111Z_0dcb263b_0841108202000020, generation: 1999282)'' and origin item belong to the same change generation ''1999282'' (origin item not differs from latest snapshot)'
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+  origin_storage:
+    name: juba-btrfs
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.363131096+03:00
+  msg: no need to make snapshot(s)
+  tags: no_changes_origin_item,dry_run
+  comment:
+    - 'no need to make snapshot(s) for origin item ''(home2, fd79a09b-22c1-7d4e-9bec-6c7fd8daec15, generation: 1930065, object type: {Summary, rn.m.vo7.io/vo7io/m/gocl/extcmd/service/btrfs/subvol})'', both latest snapshot ''(onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261118T213136Z_82d2042c_0841b08002000020, generation: 1930065)'' and origin item belong to the same change generation ''1930065'' (origin item not differs from latest snapshot)'
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+  origin_storage:
+    name: juba-btrfs
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.363968649+03:00
+  msg: succeeded to make snapshot
+  tags: snapshot_created,dry_run
+  comment:
+    - 'snapshot subvolume: <nil>'
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261213T022846Z_5bd34e78_0841908002000020
+    uuid: 01a26d3b-349b-7ebf-a25b-ed22b932e4c8
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.364028507+03:00
+  msg: succeeded to make snapshot
+  tags: snapshot_created,dry_run
+  comment:
+    - 'snapshot subvolume: <nil>'
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261213T022846Z_5bd34e78_0841508102000020
+    uuid: 01a26d3b-349c-7066-90a7-443fb7913d84
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.364076485+03:00
+  msg: succeeded to make snapshot
+  tags: snapshot_created,dry_run
+  comment:
+    - 'snapshot subvolume: <nil>'
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261213T022846Z_5bd34e78_0841708102000020
+    uuid: 01a26d3b-349c-7123-bdb5-dc37ee0db414
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.364609392+03:00
+  msg: succeeded to make snapshot
+  tags: snapshot_created,dry_run
+  comment:
+    - 'snapshot subvolume: <nil>'
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261213T022846Z_5bd34e78_0841508102000020
+    uuid: 01a26d3b-349c-7946-a122-ac1e03e9f343
+.type: stash/report_detail/snapshot
+---
+.data:
+  time: 2026-12-13T05:28:46.364940082+03:00
+  msg: succeeded to run stage 'snapshot (run ID 5bd34e78)'
+  tags: dry_run
+.type: stash/report_detail/common
+---
+.data:
+  time: 2026-12-13T05:28:49.564094884+03:00
+  msg: discovered '1' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564149276+03:00
+  msg: discovered '1' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564193803+03:00
+  msg: discovered '7' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564236002+03:00
+  msg: discovered '1' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564277293+03:00
+  msg: discovered '7' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564320267+03:00
+  msg: discovered '7' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564358979+03:00
+  msg: discovered '7' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564407546+03:00
+  msg: discovered '5' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564449039+03:00
+  msg: discovered '3' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.564488414+03:00
+  msg: discovered '7' snapshots related to origin item
+  tags: dry_run
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.603149642+03:00
+  calculated:
+    source_discovered_count: 7
+    receiver_discovered_count: 7
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.626678262+03:00
+  calculated:
+    source_discovered_count: 7
+    receiver_discovered_count: 7
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.640709989+03:00
+  calculated:
+    source_discovered_count: 7
+    receiver_discovered_count: 7
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.653991669+03:00
+  calculated:
+    source_discovered_count: 5
+    receiver_discovered_count: 5
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.663310167+03:00
+  calculated:
+    source_discovered_count: 3
+    receiver_discovered_count: 3
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.673926072+03:00
+  calculated:
+    source_discovered_count: 7
+    receiver_discovered_count: 7
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.686761918+03:00
+  calculated:
+    source_discovered_count: 1
+    receiver_discovered_count: 1
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.712587824+03:00
+  calculated:
+    source_discovered_count: 7
+    receiver_discovered_count: 7
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.735952247+03:00
+  calculated:
+    source_discovered_count: 1
+    receiver_discovered_count: 1
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.759146036+03:00
+  calculated:
+    source_discovered_count: 1
+    receiver_discovered_count: 1
+  msg: 'replication calculated (receiver ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  tags: dry_run
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+.type: stash/report_detail/replication
+---
+.data:
+  time: 2026-12-13T05:28:49.759296529+03:00
+  msg: succeeded to run stage 'replication (run ID 5bd34e78)'
+  tags: dry_run
+.type: stash/report_detail/common
+---
+.data:
+  time: 2026-12-13T05:28:49.793030781+03:00
+  calculated:
+    discovered_count: 1
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 1
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.793070132+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws_10000000beeffeedcafe000000000000_0c7be6bada40784499baed747a7acd5f_20261127T004708Z_c2a28d6b_0841508002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws_10000000beeffeedcafe000000000000_0c7be6bada40784499baed747a7acd5f_20261127T004708Z_c2a28d6b_0841508002000020
+    uuid: 1d32c03b-661d-904c-832d-1f317bf4d679
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.793153835+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.824091441+03:00
+  calculated:
+    discovered_count: 1
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 1
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.824182431+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-video_10000000beeffeedcafe000000000000_15a4cb40cff22a489e5c74aa857fbbcb_20261127T004708Z_c2a28d6b_0841d08102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-video_10000000beeffeedcafe000000000000_15a4cb40cff22a489e5c74aa857fbbcb_20261127T004708Z_c2a28d6b_0841d08102000020
+    uuid: 6fd50dad-0946-9a4e-a245-421041c22140
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.824282349+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858088778+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858159852+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261211T235924Z_8e4a7fc8_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261211T235924Z_8e4a7fc8_0841f08002000020
+    uuid: cfa9bf93-f096-0945-b825-af380a23996b
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858181716+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261209T230657Z_47de3aeb_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261209T230657Z_47de3aeb_0841f08002000020
+    uuid: 51f0e55e-02ec-1648-8936-005386441434
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858203777+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261207T231416Z_5a373830_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261207T231416Z_5a373830_0841f08002000020
+    uuid: 5b66a0c1-9052-f64e-b1d3-98e7c76cc751
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.85823006+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261204T010051Z_e0d5fcc4_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261204T010051Z_e0d5fcc4_0841f08002000020
+    uuid: e8a00c9a-8e3f-c746-8fa2-b49a8daafc53
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858247137+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261202T003809Z_8e4d372d_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261202T003809Z_8e4d372d_0841f08002000020
+    uuid: 5f16c185-651c-594c-948a-2d90ce5bff6a
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.85826301+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261130T010950Z_433fc4b3_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261130T010950Z_433fc4b3_0841f08002000020
+    uuid: 4f279f5e-6e1f-104b-b831-8a934162fe9f
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858279202+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261127T170057Z_acfdddf4_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261127T170057Z_acfdddf4_0841f08002000020
+    uuid: f3a7a644-fe88-8041-84e6-90a9902aabcf
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.858410974+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.885364361+03:00
+  calculated:
+    discovered_count: 1
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 1
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.885390712+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-sys-etc_10000000beeffeedcafe000000000000_81cfb59d27cbb74ab4967d9dc7127de8_20261118T214037Z_834e7ebe_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-sys-etc_10000000beeffeedcafe000000000000_81cfb59d27cbb74ab4967d9dc7127de8_20261118T214037Z_834e7ebe_0841508102000020
+    uuid: 70d0caf6-7dce-3e4b-8240-fcbfb3584947
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.885426308+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914301208+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914333022+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T223849Z_5c6e18a2_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T223849Z_5c6e18a2_0841908002000020
+    uuid: bcad8257-c59a-134e-addb-3b49ebab97f8
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914342405+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T012321Z_e0dd92ad_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T012321Z_e0dd92ad_0841908002000020
+    uuid: bb028a36-5391-634f-8927-cba3ad71d9dc
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914350329+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T235924Z_8e4a7fc8_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T235924Z_8e4a7fc8_0841908002000020
+    uuid: 59b304d2-4d90-9a40-8980-1028d58f77af
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914358057+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T004111Z_0dcb263b_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T004111Z_0dcb263b_0841908002000020
+    uuid: e864b167-6240-3d49-87ef-291e2c4da866
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914367182+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261209T230657Z_47de3aeb_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261209T230657Z_47de3aeb_0841908002000020
+    uuid: 89a1d9f3-d473-7342-9f40-d7938b64cb40
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914374713+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T231416Z_5a373830_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T231416Z_5a373830_0841908002000020
+    uuid: 95960eb6-3e7c-134b-bb30-d925533b91e0
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914382152+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T065805Z_d752d621_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T065805Z_d752d621_0841908002000020
+    uuid: b4d13434-57c5-9d4b-aa3f-e2017fe3b970
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.914426311+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929330605+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929349697+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261211T004111Z_0dcb263b_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261211T004111Z_0dcb263b_0841108202000020
+    uuid: 7403009b-9385-be44-a609-32fcfd284240
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929354533+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261209T230657Z_47de3aeb_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261209T230657Z_47de3aeb_0841108202000020
+    uuid: 6b8ec68e-f118-0346-8f4d-5b6fe2590214
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929358231+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261207T231416Z_5a373830_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261207T231416Z_5a373830_0841108202000020
+    uuid: 2a848c1e-dd3c-2d40-a80e-f83783cb8952
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929363115+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261206T013736Z_3a836ffb_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261206T013736Z_3a836ffb_0841108202000020
+    uuid: 18a3cfcf-9556-b44a-b5e9-6678f0f2f653
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929366913+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261204T010051Z_e0d5fcc4_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261204T010051Z_e0d5fcc4_0841108202000020
+    uuid: 261ab1b6-2d6e-1c4c-a554-c50e168e6c80
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929371094+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261202T003809Z_8e4d372d_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261202T003809Z_8e4d372d_0841108202000020
+    uuid: 666efd7d-c26b-1a48-9d07-bb231e224b46
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929374535+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261127T004708Z_c2a28d6b_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261127T004708Z_c2a28d6b_0841108202000020
+    uuid: 0a47595c-8a2d-1d48-b645-80036891cbfe
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.929403457+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942413661+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942442188+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T223849Z_5c6e18a2_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T223849Z_5c6e18a2_0841708102000020
+    uuid: d2a60f16-a2fb-024e-bef5-285a32b2fb52
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942450155+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T012321Z_e0dd92ad_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T012321Z_e0dd92ad_0841708102000020
+    uuid: 00b75fd4-4e31-3245-8f64-1a476794b4fd
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942456782+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T235924Z_8e4a7fc8_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T235924Z_8e4a7fc8_0841708102000020
+    uuid: 8361c4ed-2114-9d4a-aef3-f61b70087428
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942472701+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T004111Z_0dcb263b_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T004111Z_0dcb263b_0841708102000020
+    uuid: 134d92c6-37c4-a348-86d7-dbf49aaaa7f3
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942485026+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261209T230657Z_47de3aeb_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261209T230657Z_47de3aeb_0841708102000020
+    uuid: b212433a-8770-fa4f-b446-3e4aea8a5834
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942493111+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T231416Z_5a373830_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T231416Z_5a373830_0841708102000020
+    uuid: 2c3ab388-3831-5d48-ade3-312129120422
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942502898+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T065805Z_d752d621_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T065805Z_d752d621_0841708102000020
+    uuid: 0db032a3-52fa-5742-8a7e-7f3bc51518ef
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.942539968+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967475549+03:00
+  calculated:
+    discovered_count: 5
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 5
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967513982+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T223849Z_5c6e18a2_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T223849Z_5c6e18a2_0841508102000020
+    uuid: e4c2501f-4717-284d-a18d-934c18f4cfe6
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967525582+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T012321Z_e0dd92ad_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T012321Z_e0dd92ad_0841508102000020
+    uuid: 4be6420e-9ef7-f24f-afeb-b8501a5d36d7
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967538041+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T235924Z_8e4a7fc8_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T235924Z_8e4a7fc8_0841508102000020
+    uuid: 5ef11a25-68a3-4446-92ad-2a52c8376c65
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967547174+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T004111Z_0dcb263b_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T004111Z_0dcb263b_0841508102000020
+    uuid: 33628201-cdcf-fc44-a90e-325d62214fe4
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967556634+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261209T230657Z_47de3aeb_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261209T230657Z_47de3aeb_0841508102000020
+    uuid: 600c51a2-3086-c246-825f-94494f537136
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.967650498+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.996994518+03:00
+  calculated:
+    discovered_count: 3
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 3
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.997070092+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261118T213136Z_82d2042c_0841b08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261118T213136Z_82d2042c_0841b08002000020
+    uuid: 8a26a8d4-c2ab-7642-8095-451c7fb4eb58
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.997096183+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261116T220651Z_6979a73f_0841b08002000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261116T220651Z_6979a73f_0841b08002000020
+    uuid: 0a8f5def-e414-2840-aeec-edd42460ad8c
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.997120381+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega-home2_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261115T144623Z_775c61fd_0841b08005000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega-home2_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261115T144623Z_775c61fd_0841b08005000020
+    uuid: 4477840b-598c-e646-a312-9e74af93955e
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:49.997273808+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043813486+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(asmara-accra, path: /tmp/v7xo_gocl_mount_106573721/kili-stash-replica, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043851349+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T223849Z_5c6e18a2_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T223849Z_5c6e18a2_0841508102000020
+    uuid: 21607d19-0920-214d-bff3-be4e4ba8b4de
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043861793+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T012321Z_e0dd92ad_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T012321Z_e0dd92ad_0841508102000020
+    uuid: 46d083c0-6653-f34e-8df6-563d9f918434
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043872113+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T235924Z_8e4a7fc8_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T235924Z_8e4a7fc8_0841508102000020
+    uuid: aaba4913-821f-1f40-8927-e3cfd7fe6bcf
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043881074+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T004111Z_0dcb263b_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T004111Z_0dcb263b_0841508102000020
+    uuid: 414131cf-76cd-0c4b-98be-32576adc5c61
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043891117+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261209T230657Z_47de3aeb_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261209T230657Z_47de3aeb_0841508102000020
+    uuid: 4bfb54fe-a2b8-b44b-8e11-2ab73787eace
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043899667+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T231416Z_5a373830_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T231416Z_5a373830_0841508102000020
+    uuid: 25aa11d7-f18a-a84c-867a-5aefd28d94e3
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043908637+03:00
+  tags: replica_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T065805Z_d752d621_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  replica:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T065805Z_d752d621_0841508102000020
+    uuid: afaab96d-a73c-924e-b34b-77cd8dc2144b
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.043959965+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  replica_storage:
+    name: asmara-accra
+  replication:
+    name: asmara_accra
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.044039309+03:00
+  msg: succeeded to run stage 'replica_retention (run ID 5bd34e78)'
+  tags: dry_run
+.type: stash/report_detail/common
+---
+.data:
+  time: 2026-12-13T05:28:50.065749601+03:00
+  calculated:
+    discovered_count: 1
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 1
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.065765404+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws_10000000beeffeedcafe000000000000_0c7be6bada40784499baed747a7acd5f_20261127T004708Z_c2a28d6b_0841508002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws_10000000beeffeedcafe000000000000_0c7be6bada40784499baed747a7acd5f_20261127T004708Z_c2a28d6b_0841508002000020
+    uuid: a17394e7-0720-5543-91fe-b000f19cd341
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.065796945+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws
+    uuid: 0c7be6ba-da40-7844-99ba-ed747a7acd5f
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.080405628+03:00
+  calculated:
+    discovered_count: 1
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 1
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.08041732+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-video_10000000beeffeedcafe000000000000_15a4cb40cff22a489e5c74aa857fbbcb_20261127T004708Z_c2a28d6b_0841d08102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-video_10000000beeffeedcafe000000000000_15a4cb40cff22a489e5c74aa857fbbcb_20261127T004708Z_c2a28d6b_0841d08102000020
+    uuid: c6995c33-e2c1-7946-bf3a-06e14ea017a6
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.080435061+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-video
+    uuid: 15a4cb40-cff2-2a48-9e5c-74aa857fbbcb
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096579196+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096591117+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261211T235924Z_8e4a7fc8_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261211T235924Z_8e4a7fc8_0841f08002000020
+    uuid: 5f987691-1cd0-4549-a8fc-29219f0c5932
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096594363+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261209T230657Z_47de3aeb_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261209T230657Z_47de3aeb_0841f08002000020
+    uuid: 343c6407-1fbd-9446-8c54-72d0965ff16b
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096597359+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261207T231416Z_5a373830_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261207T231416Z_5a373830_0841f08002000020
+    uuid: c925e283-c192-8d44-a179-9ea5ef1e6c07
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096600474+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261204T010051Z_e0d5fcc4_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261204T010051Z_e0d5fcc4_0841f08002000020
+    uuid: 1b68b27c-f7b4-6341-bf3b-97daf9b3e1f6
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096603275+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261202T003809Z_8e4d372d_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261202T003809Z_8e4d372d_0841f08002000020
+    uuid: 878ad10c-b25b-7a42-885d-5c0a07d245bd
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096605657+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261130T010950Z_433fc4b3_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261130T010950Z_433fc4b3_0841f08002000020
+    uuid: 49ddf669-a89d-c24c-a42a-c7545dfd5638
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096607931+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261127T170057Z_acfdddf4_0841f08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-tool_10000000beeffeedcafe000000000000_6702907ecc16f94abe307486632ad662_20261127T170057Z_acfdddf4_0841f08002000020
+    uuid: d2c13ca9-cd90-6d4a-824c-8dd0d1b7901d
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.096622475+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-tool
+    uuid: 6702907e-cc16-f94a-be30-7486632ad662
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.11087524+03:00
+  calculated:
+    discovered_count: 1
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 1
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.110885358+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-sys-etc_10000000beeffeedcafe000000000000_81cfb59d27cbb74ab4967d9dc7127de8_20261118T214037Z_834e7ebe_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-sys-etc_10000000beeffeedcafe000000000000_81cfb59d27cbb74ab4967d9dc7127de8_20261118T214037Z_834e7ebe_0841508102000020
+    uuid: e078e90e-bfa2-8f45-bfab-81a8d8927c4b
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.110900557+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-sys-etc
+    uuid: 81cfb59d-27cb-b74a-b496-7d9dc7127de8
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127764813+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127791276+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T223849Z_5c6e18a2_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T223849Z_5c6e18a2_0841908002000020
+    uuid: a3c4ab4d-986f-7b43-a053-a30f6b26eb4a
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127798616+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T012321Z_e0dd92ad_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261212T012321Z_e0dd92ad_0841908002000020
+    uuid: f9516e01-13c9-af4d-a32c-3438a044280f
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127804457+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T235924Z_8e4a7fc8_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T235924Z_8e4a7fc8_0841908002000020
+    uuid: b37bf08c-5f11-ed4d-b7a4-ca1af6336387
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127810885+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T004111Z_0dcb263b_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261211T004111Z_0dcb263b_0841908002000020
+    uuid: 8b3ad89e-07ae-274a-b7f9-98fbcf6069d5
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127817546+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261209T230657Z_47de3aeb_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261209T230657Z_47de3aeb_0841908002000020
+    uuid: c7421df8-55b3-a94a-8409-b16549d14384
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.12782296+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T231416Z_5a373830_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T231416Z_5a373830_0841908002000020
+    uuid: 2b66a359-2b4c-0c40-b782-c5e391b1921c
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127828442+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T065805Z_d752d621_0841908002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home_10000000beeffeedcafe000000000000_84d1eef9a32e894e94193d8adff0ae3c_20261207T065805Z_d752d621_0841908002000020
+    uuid: 8c500ff7-5299-0841-a674-406b6d597209
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.127868184+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home
+    uuid: 84d1eef9-a32e-894e-9419-3d8adff0ae3c
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164936543+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164959431+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261211T004111Z_0dcb263b_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261211T004111Z_0dcb263b_0841108202000020
+    uuid: ce2d8038-f647-bd48-9480-ce7f2fe8033b
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164967379+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261209T230657Z_47de3aeb_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261209T230657Z_47de3aeb_0841108202000020
+    uuid: 8c314614-4dc3-c946-8b70-58f2ad0ad219
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164973152+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261207T231416Z_5a373830_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261207T231416Z_5a373830_0841108202000020
+    uuid: 60de20f7-267a-8149-8562-cd47d988abb2
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164978909+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261206T013736Z_3a836ffb_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261206T013736Z_3a836ffb_0841108202000020
+    uuid: 1a63207b-24c6-f24a-9153-3d6e6fc718b3
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164985358+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261204T010051Z_e0d5fcc4_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261204T010051Z_e0d5fcc4_0841108202000020
+    uuid: 323a1adc-8d30-e346-a242-974f793d9c86
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164991879+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261202T003809Z_8e4d372d_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261202T003809Z_8e4d372d_0841108202000020
+    uuid: 0a6ab24a-ffad-2842-92e3-ce517d8028de
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.164997314+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261127T004708Z_c2a28d6b_0841108202000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-media-picture_10000000beeffeedcafe000000000000_93c8412bda802644b42f69ce13098cd6_20261127T004708Z_c2a28d6b_0841108202000020
+    uuid: 0132244e-efea-b743-bb2e-be69e2701274
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.165027799+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-media-picture
+    uuid: 93c8412b-da80-2644-b42f-69ce13098cd6
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203621345+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203665122+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T223849Z_5c6e18a2_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T223849Z_5c6e18a2_0841708102000020
+    uuid: c9786d66-671f-604e-83ab-9450f6b1db6c
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203678306+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T012321Z_e0dd92ad_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261212T012321Z_e0dd92ad_0841708102000020
+    uuid: 29d759fa-ac81-614d-9b6c-23bf53b23415
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203688277+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T235924Z_8e4a7fc8_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T235924Z_8e4a7fc8_0841708102000020
+    uuid: 43c60a2d-e439-3c41-b14a-05b4f9faa532
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203700158+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T004111Z_0dcb263b_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261211T004111Z_0dcb263b_0841708102000020
+    uuid: e448453d-e99e-4943-ae37-6f44093043e9
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203709846+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261209T230657Z_47de3aeb_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261209T230657Z_47de3aeb_0841708102000020
+    uuid: 24daaacb-f162-c840-9c6d-cdc9355d1862
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203719378+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T231416Z_5a373830_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T231416Z_5a373830_0841708102000020
+    uuid: 1ab89712-7c3f-234c-ba0a-958f2051af8b
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203729824+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T065805Z_d752d621_0841708102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-user-etc_10000000beeffeedcafe000000000000_e0de58003dd47c42a165f94b96efc481_20261207T065805Z_d752d621_0841708102000020
+    uuid: 834a7f7e-eab5-cd4b-885b-5c6bc6c5895e
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.203791414+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-user-etc
+    uuid: e0de5800-3dd4-7c42-a165-f94b96efc481
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.254083434+03:00
+  calculated:
+    discovered_count: 5
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 5
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.254136347+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T223849Z_5c6e18a2_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T223849Z_5c6e18a2_0841508102000020
+    uuid: 3e669c62-4cad-7745-8ace-513dbe8ea461
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.254152423+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T012321Z_e0dd92ad_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261212T012321Z_e0dd92ad_0841508102000020
+    uuid: 098a4730-6ace-a840-a2b2-f0918dae2109
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.2541656+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T235924Z_8e4a7fc8_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T235924Z_8e4a7fc8_0841508102000020
+    uuid: e18f04ed-7aa3-5148-a70a-fb3ebf789568
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.25417945+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T004111Z_0dcb263b_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261211T004111Z_0dcb263b_0841508102000020
+    uuid: 5629178a-b842-b44b-b9c7-d9da137b821a
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.254198565+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261209T230657Z_47de3aeb_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-develop_10000000beeffeedcafe000000000000_f8cd6e8f143c4a4096af0b5c6b20c12d_20261209T230657Z_47de3aeb_0841508102000020
+    uuid: 0fe6d8a4-56bb-544c-8730-948683dfef86
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.254298976+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-develop
+    uuid: f8cd6e8f-143c-4a40-96af-0b5c6b20c12d
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.286721399+03:00
+  calculated:
+    discovered_count: 3
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 3
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.286737014+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261118T213136Z_82d2042c_0841b08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261118T213136Z_82d2042c_0841b08002000020
+    uuid: e09e2cf5-98e9-9848-95d3-88a68dddedc9
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.286742038+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261116T220651Z_6979a73f_0841b08002000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261116T220651Z_6979a73f_0841b08002000020
+    uuid: fb3eeffd-093b-cd4e-ba89-4e82ea83e820
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.286747472+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega-home2_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261115T144623Z_775c61fd_0841b08005000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega-home2_home2_10000000beeffeedcafe000000000000_fd79a09b22c17d4e9bec6c7fd8daec15_20261115T144623Z_775c61fd_0841b08005000020
+    uuid: 75876476-6e24-3743-9b01-63207877fc3d
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.286771582+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: home2
+    uuid: fd79a09b-22c1-7d4e-9bec-6c7fd8daec15
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318227368+03:00
+  calculated:
+    discovered_count: 7
+    policy_retain_min_count: 7
+    should_delete_count: 0
+    should_retain_count: 7
+  tags: dry_run
+  msg: 'retention calculated (storage ''(juba-btrfs-snapshots, path: /run/fuji/btrfs.subvol5/kili-stash-snapshot, {TargetFile, rn.m.vo7.io/vo7io/m/gocl/storage/sresolver})'')'
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318268784+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T223849Z_5c6e18a2_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T223849Z_5c6e18a2_0841508102000020
+    uuid: bc702cb5-cbcf-584b-9672-342a503d2654
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318281361+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T012321Z_e0dd92ad_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261212T012321Z_e0dd92ad_0841508102000020
+    uuid: 1d88a230-ae9f-6d4e-aa4e-67b8a3d8d89d
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318291467+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T235924Z_8e4a7fc8_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T235924Z_8e4a7fc8_0841508102000020
+    uuid: c3de6cb7-f92a-a841-9adf-31b66bc9ac28
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318300975+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T004111Z_0dcb263b_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261211T004111Z_0dcb263b_0841508102000020
+    uuid: 7bf85954-5906-544d-b238-138a735e71ac
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318312255+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261209T230657Z_47de3aeb_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261209T230657Z_47de3aeb_0841508102000020
+    uuid: f01abf6e-2d8b-2344-9608-822cec2296cd
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318322557+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T231416Z_5a373830_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T231416Z_5a373830_0841508102000020
+    uuid: 39ef3689-994e-a346-8a8b-c6245cf4288e
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318332038+03:00
+  tags: snapshot_retained,dry_run
+  msg: retained 'onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T065805Z_d752d621_0841508102000020'
+  origin_storage:
+    name: juba-btrfs
+  snapshot:
+    name: onega_ws-garbage_10000000beeffeedcafe000000000000_fffd21ff251d74438706a2f9d0f3d652_20261207T065805Z_d752d621_0841508102000020
+    uuid: 0fcc9b09-8814-5c42-98b4-928da13fa35d
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention
+---
+.data:
+  time: 2026-12-13T05:28:50.318385538+03:00
+  failed_deletions_count: 0
+  tags: dry_run
+  msg: retention done
+  origin_storage:
+    name: juba-btrfs
+  snapshot_storage:
+    name: juba-btrfs-snapshots
+  origin_item:
+    name: ws-garbage
+    uuid: fffd21ff-251d-7443-8706-a2f9d0f3d652
+.type: stash/report_detail/retention

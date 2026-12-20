@@ -3,8 +3,8 @@ module rn.m.vo7.io/vo7io/m/gocl/appmeta
 go 1.27.3
 
 require (
-	rn.m.vo7.io/vo7io/m/gocl/misc v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/value v0.7.120
+	rn.m.vo7.io/vo7io/m/gocl/misc v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/value v0.7.160
 )
 
 require (
@@ -15,6 +15,6 @@ require (
 	google.golang.org/grpc v1.84.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.120 // indirect
-	rn.m.vo7.io/vo7io/m/gocl/status v0.7.120 // indirect
+	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.160 // indirect
+	rn.m.vo7.io/vo7io/m/gocl/status v0.7.160 // indirect
 )

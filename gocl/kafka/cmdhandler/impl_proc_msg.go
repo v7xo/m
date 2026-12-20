@@ -2,7 +2,7 @@ package cmdhandler
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"reflect"
 
@@ -55,8 +55,14 @@ func (s *impl) procMsg(ctx context.Context, msg kafka.Message) (yieldNext bool, 
 		return true, false
 	}
 
-	ctx = context.WithValue(ctx, contextext.KeyCorrelationID, hdrs[header.NameCorrelationID])
-	ctx = context.WithValue(ctx, contextext.KeyTraceParent, hdrs[header.NameTraceParent])
+	if _, ok = hdrs[header.NameCorrelationID]; ok {
+		ctx = context.WithValue(ctx, contextext.KeyCorrelationID, hdrs[header.NameCorrelationID])
+	}
+
+	if _, ok = hdrs[header.NameTraceParent]; ok {
+		ctx = context.WithValue(ctx, contextext.KeyCorrelationID, hdrs[header.NameTraceParent])
+	}
+
 	ctx = attrname.DictContext(ctx, hdrs.ToAttrDict())
 
 	cmdInp, ok := s.procMsgReadCmdInput(ctx, msg, hdrs)
@@ -103,7 +109,7 @@ func (s *impl) procMsgReadMsgHeaders(ctx context.Context, msg kafka.Message) (he
 	err = res.ReadFromKafkaMessage(
 		msg,
 		header.CodeCorrelationID|header.CodeTraceParent,
-		header.CodeCorrelationID,
+		header.CodeUnspecified,
 	)
 	if err != nil {
 		return nil, false
@@ -125,16 +131,28 @@ func (s *impl) procMsgReadCmdInput(ctx context.Context, msg kafka.Message, hdrs 
 		s.Log().Trace(ctx).Msgf("succeeded to read command input from message '%s'", s.msgString(msg))
 	}()
 
-	var res CmdInput
+	var cmdInp CmdInput
 
-	if err = json.Unmarshal(msg.Value, &res); err != nil {
+	switch s.cmdInputReader {
+	case nil:
+		if err = json.Unmarshal(msg.Value, &cmdInp); err != nil {
+			return CmdInput{}, false
+		}
+
+		cmdInp.CorrelationID = hdrs[header.NameCorrelationID]
+		cmdInp.TraceParent = hdrs[header.NameTraceParent]
+
+		return cmdInp, true
+	}
+
+	cmdInp.CorrelationID = hdrs[header.NameCorrelationID]
+	cmdInp.TraceParent = hdrs[header.NameTraceParent]
+
+	if err = s.cmdInputReader.invoke(ctx, msg, hdrs, &cmdInp); err != nil {
 		return CmdInput{}, false
 	}
 
-	res.CorrelationID = hdrs[header.NameCorrelationID]
-	res.TraceParent = hdrs[header.NameTraceParent]
-
-	return res, true
+	return cmdInp, true
 }
 
 func (s *impl) procMsgHandleCmd(ctx context.Context, cmd CmdInput) bool {
@@ -146,15 +164,15 @@ func (s *impl) procMsgHandleCmd(ctx context.Context, cmd CmdInput) bool {
 		}
 	}()
 
-	if err = cmd.Payload.Val.Validate(); err != nil {
-		return false
-	}
-
 	payloadTyp := reflect.TypeOf(cmd.Payload.Val)
 	switch {
 	case payloadTyp == nil:
 		err = fmt.Errorf("%w; nil payload", errs.ErrNilValue)
 	default:
+		if err = cmd.Payload.Val.Validate(); err != nil {
+			break
+		}
+
 		if hnd, ok := s.cmdHandlers[payloadTyp]; ok {
 			err = hnd.invoke(ctx, cmd)
 

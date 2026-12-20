@@ -12,11 +12,11 @@ import (
 
 // nolint:tagalign
 type Stage struct {
-	Details   *DetailColl          `json:"details,omitempty" yaml:"details,omitempty"`
-	Err       *errs.TextError      `json:"err,omitempty" yaml:"err,omitempty"`
-	StartTime time.Time            `json:"start_time,omitzero" yaml:"start_time,omitempty"`
-	EndTime   time.Time            `json:"end_time,omitzero" yaml:"end_time,omitempty"`
-	Stage     enum.Of[model.Stage] `json:"stage,omitzero" yaml:"stage,omitempty"`
+	Details    *DetailColl          `json:"details,omitempty" yaml:"details,omitempty"`
+	Err        *errs.TextError      `json:"err,omitempty" yaml:"err,omitempty"`
+	StartTime  time.Time            `json:"start_time,omitzero" yaml:"start_time,omitempty"`
+	FinishTime time.Time            `json:"finish_time,omitzero" yaml:"finish_time,omitempty"`
+	Stage      enum.Of[model.Stage] `json:"stage,omitzero" yaml:"stage,omitempty"`
 }
 
 func (v Stage) AggregateErr() error {

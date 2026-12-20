@@ -11,20 +11,19 @@ import (
 	"rn.m.vo7.io/vo7io/m/stash/internal/polynamespace"
 )
 
-// nolint:tagalign
+// nolint:tagalign,tagliatelle
 type DetailSnapshot struct {
 	_ poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"snapshot"`
 
-	Time time.Time       `yaml:"time,omitempty" json:"time,omitzero"`
-	Err  *errs.TextError `yaml:"err,omitempty" json:"err,omitempty"`
-	Msg  string          `yaml:"msg,omitempty" json:"msg,omitempty"`
-
-	Comment         []string     `yaml:"comment,omitempty" json:"comment,omitempty"`
-	OriginItem      ObjectAttrs  `yaml:"origin_item,omitempty" json:"origin_item,omitzero"`
-	OriginStorage   ObjectAttrs  `yaml:"origin_storage,omitempty" json:"origin_storage,omitzero"`
-	Snapshot        ObjectAttrs  `yaml:"snapshot,omitempty" json:"snapshot,omitzero"`
-	SnapshotStorage ObjectAttrs  `yaml:"snapshot_storage,omitempty" json:"snapshot_storage,omitzero"`
-	TagsVal         enum.Of[Tag] `yaml:"tags,omitempty" json:"tags,omitzero"` // nolint:tagliatelle
+	Time            time.Time       `yaml:"time,omitempty" json:"time,omitzero"`
+	Err             *errs.TextError `yaml:"err,omitempty" json:"err,omitempty"`
+	Msg             string          `yaml:"msg,omitempty" json:"msg,omitempty"`
+	TagsVal         enum.Of[Tag]    `yaml:"tags,omitempty" json:"tags,omitzero"`
+	Comment         []string        `yaml:"comment,omitempty" json:"comment,omitempty"`
+	OriginItem      ObjectAttrs     `yaml:"origin_item,omitempty" json:"origin_item,omitzero"`
+	OriginStorage   ObjectAttrs     `yaml:"origin_storage,omitempty" json:"origin_storage,omitzero"`
+	Snapshot        ObjectAttrs     `yaml:"snapshot,omitempty" json:"snapshot,omitzero"`
+	SnapshotStorage ObjectAttrs     `yaml:"snapshot_storage,omitempty" json:"snapshot_storage,omitzero"`
 }
 
 var (

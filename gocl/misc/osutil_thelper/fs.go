@@ -61,7 +61,7 @@ func MkdirTemp(t *testing.T, pattern string, cleanup osutil.Remove) string {
 		thelper.Cleanup(
 			t,
 			func() error {
-				if cleanup.All() {
+				if cleanup.Recursive() {
 					return os.RemoveAll(tmpDir)
 				}
 

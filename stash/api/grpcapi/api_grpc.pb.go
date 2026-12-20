@@ -259,9 +259,9 @@ const (
 type PlanServiceClient interface {
 	// Echo request/response.
 	EchoV1(ctx context.Context, in *types.EchoV1Request, opts ...grpc.CallOption) (*types.EchoV1Response, error)
-	// Returns list of exported storages.
+	// Runs a plan.
 	Run(ctx context.Context, in *PlanRunRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[PlanRunEvent], error)
-	// Returns list of plans in brief form.
+	// Returns list of plans.
 	BriefList(ctx context.Context, in *PlanBriefListRequest, opts ...grpc.CallOption) (*PlanBriefListResponse, error)
 }
 
@@ -320,9 +320,9 @@ func (c *planServiceClient) BriefList(ctx context.Context, in *PlanBriefListRequ
 type PlanServiceServer interface {
 	// Echo request/response.
 	EchoV1(context.Context, *types.EchoV1Request) (*types.EchoV1Response, error)
-	// Returns list of exported storages.
+	// Runs a plan.
 	Run(*PlanRunRequest, grpc.ServerStreamingServer[PlanRunEvent]) error
-	// Returns list of plans in brief form.
+	// Returns list of plans.
 	BriefList(context.Context, *PlanBriefListRequest) (*PlanBriefListResponse, error)
 }
 

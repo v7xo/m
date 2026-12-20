@@ -149,7 +149,7 @@ func (s *connector) NewConn(ctx context.Context, l slocator.Locator) (res *Conn,
 	}
 
 	conn := &Conn{beConns: beConns, locator: l, initialized: true}
-	conn.closer = s.connOutterCloser(conn, poolK)
+	conn.closer = s.connOuterCloser(conn, poolK)
 
 	return conn, nil
 }
@@ -174,7 +174,7 @@ func (s *connector) pooled(ctx context.Context, poolK uint64) (*Conn, bool) {
 
 	cN := &Conn{}
 	*cN = *c
-	cN.closer = s.connOutterCloser(cN, poolK)
+	cN.closer = s.connOuterCloser(cN, poolK)
 
 	return cN, true
 }
@@ -203,7 +203,7 @@ func (s *connector) clearPool(ctx context.Context) (struct{}, error) {
 	return struct{}{}, errs.Join(closeErrs...)
 }
 
-func (s *connector) connOutterCloser(c *Conn, poolK uint64) func(context.Context) error {
+func (s *connector) connOuterCloser(c *Conn, poolK uint64) func(context.Context) error {
 	called := &atomic.Bool{}
 
 	return func(ctx context.Context) error {

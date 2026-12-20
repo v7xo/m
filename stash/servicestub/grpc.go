@@ -10,7 +10,7 @@ import (
 	clgrpcserver "rn.m.vo7.io/vo7io/m/gocl/grpc/server"
 	grpcapi_stubs "rn.m.vo7.io/vo7io/m/stash/api/grpcapi"
 	client_stash "rn.m.vo7.io/vo7io/m/stash/client/stash"
-	"rn.m.vo7.io/vo7io/m/stash/transport/grpcapi"
+	"rn.m.vo7.io/vo7io/m/stash/handler/grpcapi"
 )
 
 // MakeGRPCServer creates and configures a gRPC server for stash operations.

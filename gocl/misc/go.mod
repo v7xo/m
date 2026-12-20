@@ -7,21 +7,21 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/huandu/xstrings v1.5.0
 	github.com/jackc/pgtype v1.14.4
-	github.com/spf13/pflag v1.0.10
+	github.com/spf13/pflag v1.1.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/trace v1.45.0
 	golang.org/x/sync v0.24.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
-	rn.m.vo7.io/vo7io/m/gocl/appmeta v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/conf v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/diag v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/fmtr v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/status v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/thelper v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/validation v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/value v0.7.120
+	rn.m.vo7.io/vo7io/m/gocl/appmeta v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/conf v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/diag v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/fmtr v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/status v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/thelper v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/validation v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/value v0.7.160
 )
 
 require (

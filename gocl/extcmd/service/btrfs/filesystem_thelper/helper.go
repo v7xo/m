@@ -118,7 +118,7 @@ func MakeMountV2(t *testing.T, ctx context.Context, s filesystem.FileSystem, bac
 			Force:          forceMake,
 		},
 		Opts:   model.MustNewMountOptions(model.MountOption().NoDiscard()),
-		Target: osutil_thelper.MkdirTemp(t, "v7xo-*", osutil.RemoveAll|osutil.RemoveYes),
+		Target: osutil_thelper.MkdirTemp(t, "test_v7xo_gocl_*", osutil.RemoveAll),
 	}
 
 	err := s.Make(ctx, res.MakeParams)

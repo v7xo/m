@@ -51,7 +51,7 @@ func (o OptionFn) ObserveResultFn(val ObserveResultFn) OptionFn {
 	}
 }
 
-func (o OptionFn) RateLimiter(val ratelimiter.Service) OptionFn {
+func (o OptionFn) RateLimiter(val ratelimiter.Limiter) OptionFn {
 	return func(i *impl) (err error) {
 		if err = o(i); err != nil {
 			return

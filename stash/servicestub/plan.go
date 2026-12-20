@@ -26,9 +26,9 @@ import (
 // MakePlanManager creates and configures a plan manager.
 //
 // This function initializes a plan manager by:
-// 1. Creating a storage factory using MakeStorageFactory
-// 2. Creating a plan runner using MakePlanRunner
-// 3. Building and returning a new plan manager instance
+//   - Creating a storage factory using MakeStorageFactory
+//   - Creating a plan runner using MakePlanRunner
+//   - Building and returning a new plan manager instance
 //
 // Parameters:
 //   - c: Configuration set containing all necessary configuration
@@ -38,6 +38,11 @@ import (
 //   - A configured [planmngr.PlanManager] instance ready for use
 //   - An error if any component fails to initialize
 func MakePlanManager(c confset.Set, l logext.Logger) (planmngr.PlanManager, error) {
+	conf, err := c.Confs().Get[*planmngr.Conf]()
+	if err != nil {
+		return nil, err
+	}
+
 	storage, err := MakeStorageFactory(c, l)
 	if err != nil {
 		return nil, err
@@ -50,8 +55,9 @@ func MakePlanManager(c confset.Set, l logext.Logger) (planmngr.PlanManager, erro
 
 	return planmngr.New(
 		planmngr.Option().
-			Storage(storage).
+			Conf(*conf).
 			Runner[model.PlanBlueprintBeta](planRunner).
+			Storage(storage).
 			Log(l))
 }
 

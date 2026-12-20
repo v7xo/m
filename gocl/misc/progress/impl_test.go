@@ -26,7 +26,7 @@ func Test_Progress(t *testing.T) {
 				coll = append(coll, val)
 			}
 
-			prog, err := progress.New(progress.Option[int]().Capacity(100).Handler(handler))
+			prog, err := progress.New(progress.Option[int]().Capacity(100).Receiver(handler))
 			require.NoError(t, err)
 			require.NotNil(t, prog)
 
@@ -43,6 +43,6 @@ func Test_Progress(t *testing.T) {
 
 			wg.Wait()
 
-			prog.Stop(true)
+			prog.StopDelivery(true)
 		})
 }

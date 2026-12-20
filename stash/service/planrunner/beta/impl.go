@@ -255,7 +255,7 @@ func (s *impl) runPlanStage(ctx context.Context, st *RunState, stage model.Stage
 			repDets.Add(report.NewDetailCommon(s.clock.Now(ctx), fmt.Sprintf("failed to run stage '%s (run ID %s)'", stage, st.RunID), ctx))
 
 			toNextStage = !stage.IsPre()
-			rep.EndTime = s.clock.Now(ctx)
+			rep.FinishTime = s.clock.Now(ctx)
 
 			*stagesReps = append(*stagesReps, *rep)
 
@@ -266,7 +266,7 @@ func (s *impl) runPlanStage(ctx context.Context, st *RunState, stage model.Stage
 		repDets.Add(report.NewDetailCommon(s.clock.Now(ctx), fmt.Sprintf("succeeded to run stage '%s (run ID %s)'", stage, st.RunID), ctx))
 
 		toNextStage = true
-		rep.EndTime = s.clock.Now(ctx)
+		rep.FinishTime = s.clock.Now(ctx)
 
 		*stagesReps = append(*stagesReps, *rep)
 	}()

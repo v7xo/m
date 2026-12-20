@@ -17,7 +17,7 @@ func (o OptionFn) Log(val logext.Logger) OptionFn { return fopt.WithLogScope(o, 
 // RateLimiter sets rate limiter to use.
 //
 // See also [OptionFn.RateLimiterOpts].
-func (o OptionFn) RateLimiter(val ratelimiter.Service) OptionFn {
+func (o OptionFn) RateLimiter(val ratelimiter.Limiter) OptionFn {
 	return fopt.Chain(o, func(t *impl) { t.rateLimiter = val })
 }
 
@@ -30,6 +30,10 @@ func (o OptionFn) RateLimiterOpts(val ...ratelimiter.OptionFn) OptionFn {
 
 func (o OptionFn) Consumer(val consumer.Service) OptionFn {
 	return fopt.Chain(o, func(t *impl) { t.consumer = val })
+}
+
+func (o OptionFn) CmdInputReader(val cmdInputReader) OptionFn {
+	return fopt.Chain(o, func(t *impl) { t.cmdInputReader = val })
 }
 
 func (o OptionFn) AddHandler(val cmdHandler) OptionFn {

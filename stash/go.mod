@@ -5,26 +5,27 @@ go 1.27.3
 require (
 	github.com/fatih/color v1.19.0
 	github.com/google/uuid v1.6.0
-	github.com/spf13/pflag v1.0.10
+	github.com/spf13/pflag v1.1.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/sys v0.49.0
 	google.golang.org/grpc v1.84.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
-	rn.m.vo7.io/vo7io/m/gocl/app v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/appcmd v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/conf v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/diag v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/extcmd v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/fmtr v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/grpc v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/misc v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/status v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/storage v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/thelper v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/validation v0.7.120
-	rn.m.vo7.io/vo7io/m/gocl/value v0.7.120
+	rn.m.vo7.io/vo7io/m/gocl/app v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/appcmd v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/conf v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/diag v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/extcmd v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/fmtr v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/grpc v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/misc v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/pbt v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/status v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/storage v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/thelper v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/toolinst v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/validation v0.7.160
+	rn.m.vo7.io/vo7io/m/gocl/value v0.7.160
 )
 
 require (
@@ -35,7 +36,6 @@ require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.13 // indirect
-	github.com/go-chi/cors v1.2.2 // indirect
 	github.com/go-kit/log v0.2.1 // indirect
 	github.com/go-logfmt/logfmt v0.6.0 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
@@ -68,6 +68,5 @@ require (
 	golang.org/x/sync v0.24.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260706201446-f0a921348800 // indirect
-	rn.m.vo7.io/vo7io/m/gocl/appmeta v0.7.120 // indirect
-	rn.m.vo7.io/vo7io/m/gocl/http v0.7.120 // indirect
+	rn.m.vo7.io/vo7io/m/gocl/appmeta v0.7.160 // indirect
 )

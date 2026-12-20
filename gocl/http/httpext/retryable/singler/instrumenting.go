@@ -21,7 +21,7 @@ type impl struct {
 	fopt.LogOpt
 	roundTripFn                  httpext.RoundTripFn
 	roundTripper                 http.RoundTripper
-	rateLimiter                  ratelimiter.Service
+	rateLimiter                  ratelimiter.Limiter
 	sslCertPEM                   []byte
 	sslKeyPEM                    []byte
 	roundTripTimeout             timeout.Timeout

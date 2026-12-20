@@ -358,7 +358,7 @@ func (*Set) invalidArgsErr(c Code, args ...any) error {
 //
 // This function provides access to the globally shared default formatter set
 // that is pre-configured with built-in formatters for common types and formats.
-// The returned Set instance is initialized and ready to use for formatting operations.
+// The returned [Set] instance is initialized and ready to use for formatting operations.
 //
 // The default set includes built-in formatters for:
 //   - YAML format (CodeYAML)

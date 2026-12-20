@@ -6,7 +6,10 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/segmentio/kafka-go"
+
 	"rn.m.vo7.io/vo7io/m/gocl/diag/attrname"
+	"rn.m.vo7.io/vo7io/m/gocl/kafka/header"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
 	"rn.m.vo7.io/vo7io/m/gocl/value/poly"
@@ -20,10 +23,11 @@ type Payload interface {
 	String() string
 }
 
+// nolint:tagalign
 type CmdInput struct {
-	Payload       poly.Of[Payload] `json:"payload"`
-	CorrelationID string           `json:"-"`
-	TraceParent   string           `json:"-"`
+	Payload       poly.Of[Payload] `json:"payload" yaml:"payload"`
+	CorrelationID string           `json:"-" yaml:"-"`
+	TraceParent   string           `json:"-" yaml:"-"`
 }
 
 func (v CmdInput) String() string {
@@ -79,3 +83,15 @@ func (v CmdHandler[T]) invoke(ctx context.Context, cmd CmdInput) error {
 }
 
 func (v CmdHandler[T]) payloadType() reflect.Type { return reflect.TypeFor[T]() }
+
+type cmdInputReader interface {
+	invoke(ctx context.Context, msg kafka.Message, hdrs header.Coll, inp *CmdInput) error
+}
+
+var _ cmdInputReader = CmdInputReader(nil)
+
+type CmdInputReader func(ctx context.Context, msg kafka.Message, hdrs header.Coll, inp *CmdInput) error
+
+func (v CmdInputReader) invoke(ctx context.Context, msg kafka.Message, hdrs header.Coll, inp *CmdInput) error {
+	return v(ctx, msg, hdrs, inp)
+}

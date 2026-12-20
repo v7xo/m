@@ -42,14 +42,10 @@ func (s *baseImpl[TFrom]) Context(parent context.Context, api storageapi.SQLAPI)
 	)
 
 	if converted, ok = api.(TFrom); !ok {
-		panic(
-			fmt.Errorf(
-				"unable to convert value of type '%s' to type '%s'; %w",
-				stringsext.TypeStringOfVal(api),
-				stringsext.TypeStringFor[TFrom](),
-				errs.ErrUnexpectedTypeOfValueInContext,
-			),
-		)
+		panic(fmt.Errorf("%w; unable to convert value of type '%s' to type '%s'",
+			errs.ErrUnexpectedTypeOfValueInContext,
+			stringsext.TypeStringOfVal(api),
+			stringsext.TypeStringFor[TFrom]()))
 	}
 
 	return s.u.Context(parent, converted)

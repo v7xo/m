@@ -1,6 +1,7 @@
 package planrunner
 
 import (
+	"strconv"
 	"strings"
 
 	"rn.m.vo7.io/vo7io/m/gocl/misc/progress"
@@ -22,10 +23,13 @@ func (v Params) String() string {
 
 	sb.WriteByte('(')
 
-	sb.WriteString("run ID: ")
+	sb.WriteString("dry run: ")
+	sb.WriteString(strconv.FormatBool(v.DryRun))
+
+	sb.WriteString(", run ID: ")
 	sb.WriteString(v.RunID)
 
-	sb.WriteString(", run stages: ")
+	sb.WriteString(", stages: ")
 	sb.WriteString(v.RunStages.String())
 
 	sb.WriteString(", plan: ")

@@ -14,7 +14,7 @@ func (o OptionFn) Log(val logext.Logger) OptionFn {
 	return fopt.WithLog(o, val)
 }
 
-func (o OptionFn) RateLimiter(val ratelimiter.Service) OptionFn {
+func (o OptionFn) RateLimiter(val ratelimiter.Limiter) OptionFn {
 	return func(i *impl) error {
 		if err := o(i); err != nil {
 			return err

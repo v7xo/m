@@ -2,11 +2,9 @@ package query
 
 import (
 	"context"
-	"fmt"
 	"time"
 
-	clcontext "rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
-	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
+	"rn.m.vo7.io/vo7io/m/gocl/misc/contextext"
 )
 
 type ExecStats struct {
@@ -112,30 +110,18 @@ func (s *ExecStats) SetExec(d time.Duration) {
 }
 
 func (s *ExecStats) AssignToContext(ctx context.Context) context.Context {
-	return context.WithValue(ctx, clcontext.KeyStorageQueryExecStats, s)
+	return context.WithValue(ctx, contextext.KeyStorageQueryExecStats, s)
 }
 
 func ExecStatsFromContext(ctx context.Context) (*ExecStats, error) {
-	if ctx == nil {
-		return nil, nil //nolint:nilnil
+	ret, ok, err := contextext.Val[*ExecStats](ctx, contextext.KeyStorageQueryExecStats)
+	if err != nil {
+		return nil, err
+	} else if ok {
+		return ret, nil
 	}
 
-	ctxVal := ctx.Value(clcontext.KeyStorageQueryExecStats)
-	if ctxVal == nil {
-		return nil, nil //nolint:nilnil
-	}
-
-	if ctxValAsStats, ok := ctxVal.(*ExecStats); ok {
-		return ctxValAsStats, nil
-	}
-
-	return nil,
-		fmt.Errorf(
-			"such type of context's value is not expected; value key: %s; actual value type: %T; expected value type: %T; err: %w",
-			clcontext.KeyStorageQueryExecStats,
-			ctxVal,
-			&ExecStats{},
-			errs.ErrUnexpectedTypeOfValueInContext)
+	return nil, nil
 }
 
 func NewQueryExecStats(queryName string) ExecStats {

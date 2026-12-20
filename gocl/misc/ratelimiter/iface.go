@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-type Service interface {
+type Limiter interface {
 	WaitNext(ctx context.Context) (ts time.Time, err error)
 	TryWaitNext(ctx context.Context) (ok bool, ts time.Time, err error)
 

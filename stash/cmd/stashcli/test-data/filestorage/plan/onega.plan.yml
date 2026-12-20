@@ -1,0 +1,135 @@
+---
+schema_version: "0.0.1"
+description: |-
+  main backup plan 'onega'.
+is_disabled: false
+uuid: "10000000-beef-feed-cafe-000000000000"
+blueprint:
+  .type: "stash/blueprint/beta"
+  .data:
+    parallelism: 4
+    driver:
+      origin_discoverer: "stash_btrfs"
+      replicator: "stash_btrfs"
+      retention_applier: "stash_btrfs"
+      snapshot_discoverer: "stash_btrfs"
+      snapshotter: "stash_btrfs"
+    origin:
+      name_id: "juba-btrfs"
+      description: ~
+      target:
+        .type: "gocl/slocator/btrfs_subvol"
+        .data:
+          # selector specifies path for subvolumes to select.
+          # can be specified as regular expression (fox ex., 're:^(subvol[0-9]+)$').
+          # selector will be applied to 'Path' attribute of subvolume (see help for 'btrsf subvolume list').
+          selector: "li:home2,home,ws-user-etc,ws-tool,ws-sys-etc,ws-garbage,ws,ws-media-video,ws-media-picture,ws-develop"
+          include_snapshot: false
+      backend:
+        - name_id: "juba-btrfs-subvol5"
+          description: ~
+          target:
+            .type: "gocl/slocator/fs"
+            .data:
+              mounted:
+                file_system_type_code:
+                  - "btrfs"
+                file_system_uuid:
+                  - "10000000-feea-0000-0000-000000000050"
+                # mounted file system should match to ALL options specified below.
+                options_all: "subvolid=5"
+    snapshot:
+      retention_policy:
+        .type: "stash/retention_policy/minimal"
+        .data:
+          count: 7
+          is_disabled: false
+      limit_discovery_to_storage_dir: true
+      storage:
+        name_id: "juba-btrfs-snapshots"
+        description: ~
+        target:
+          .type: "gocl/slocator/file"
+          .data:
+            # trailing '/' denotes a directory path.
+            path: "kili-stash-snapshot/"
+            make_dir: true
+        backend:
+          - name_id: "juba-btrfs-subvol5"
+            description: ~
+            target:
+              .type: "gocl/slocator/fs"
+              .data:
+                mounted:
+                  file_system_type_code:
+                    - "btrfs"
+                  file_system_uuid:
+                    - "10000000-feea-0000-0000-000000000050"
+                  # mounted file system should match to ALL options specified below.
+                  options_all: "subvolid=5"
+    replications:
+      asmara_accra:
+        is_disabled: false
+        spec:
+          retention_policy:
+            .type: "stash/retention_policy/minimal"
+            .data:
+              count: 7
+              is_disabled: false
+          limit_discovery_to_storage_dir: true
+          storage:
+            name_id: "asmara-accra"
+            description: ~
+            target:
+              .type: "gocl/slocator/file"
+              .data:
+                # trailing '/' denotes a directory path.
+                path: "kili-stash-replica/"
+                make_dir: true
+                required_mount:
+                  file_system_type_code:
+                    - "btrfs"
+                  file_system_uuid:
+                    - "10000000-feea-0000-0000-00000000005d"
+            backend:
+              - name_id: "asmara-btrfs-subvol5"
+                target:
+                  .type: "gocl/slocator/fs"
+                  .data:
+                    mount:
+                      file_system_type_code: "btrfs"
+                      options: "noexec,noatime,nodev,subvolid=5,compress-force=zstd:1"
+                      take_target_ownership: true
+                      # below target can be omitted (will be auto generated).
+                      target: ""
+                backend:
+                  - name_id: "asmara-luks2"
+                    target:
+                      .type: "gocl/slocator/crypt"
+                      .data:
+                        # below options are open options (see help for 'cryptsetup open').
+                        # TODO: add support of selection between to open or to search opened already.
+                        options: "token-only,token-type=systemd-tpm2"
+                        # below mapper name can be omitted (will be auto generated).
+                        mapper_name: "asmara"
+                    backend:
+                      - name_id: "asmara-blk"
+                        target:
+                          .type: "gocl/slocator/block_device"
+                          .data:
+                            selector: "/dev/disk/by-uuid/10000000-feea-0000-0000-000000000015"
+                  - name_id: "accra-luks2"
+                    target:
+                      .type: "gocl/slocator/crypt"
+                      .data:
+                        # below options are open options (see help for 'cryptsetup open').
+                        # TODO: add support of selection between to open or to search opened already.
+                        options: "token-only,token-type=systemd-tpm2"
+                        # below mapper name can be omitted (will be auto generated).
+                        mapper_name: "accra"
+                    backend:
+                      - name_id: "accra-blk"
+                        target:
+                          .type: "gocl/slocator/block_device"
+                          .data:
+                            selector: "/dev/disk/by-uuid/10000000-feea-0000-0000-000000000033"

@@ -1,7 +1,7 @@
 package storage
 
 const (
-	DefaultFileSystemStorageDir = "/etc/kili/stash"
+	DefaultFileSystemStorageDir = "/etc/v7xo/stash"
 
 	ConfFlenvSelfFlagPrefix = "storage"
 )

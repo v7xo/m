@@ -14,7 +14,6 @@ import (
 	"rn.m.vo7.io/vo7io/m/gocl/misc/stringsext/typestring"
 	"rn.m.vo7.io/vo7io/m/gocl/misc/uuidext"
 	"rn.m.vo7.io/vo7io/m/gocl/status/errs"
-	"rn.m.vo7.io/vo7io/m/stash/api/grpcapi"
 )
 
 type Plan struct {
@@ -80,30 +79,6 @@ func (v Plan) Validate() (err error) {
 	return v.Blueprint.Validate()
 }
 
-func (v *Plan) BriefProto() (out *grpcapi.PlanBrief, err error) {
-	if v == nil {
-		return nil, nil
-	}
-
-	defer func() {
-		if err != nil {
-			err = fmt.Errorf("failed to map model '%s' to Protobuf model '%s'; %w", typestring.TypeStringForExpr(v), typestring.TypeStringForExpr(out), err)
-		}
-	}()
-
-	res := &grpcapi.PlanBrief{
-		NameId:     v.NameID.AsString(),
-		IsDisabled: v.IsDisabled,
-		Etag:       v.ETag,
-	}
-
-	if res.Uuid, err = v.UUID.Proto(); err != nil {
-		return nil, err
-	}
-
-	return res, nil
-}
-
 type PlanList []Plan
 
 func (v PlanList) SortByName() {
@@ -111,21 +86,3 @@ func (v PlanList) SortByName() {
 }
 
 func (v PlanList) String() string { return stringsext.StringerSlice(v) }
-
-func (v PlanList) BriefProto() ([]*grpcapi.PlanBrief, error) {
-	if v == nil {
-		return nil, nil
-	}
-
-	res := make([]*grpcapi.PlanBrief, len(v))
-
-	for i := range len(res) {
-		var err error
-
-		if res[i], err = v[i].BriefProto(); err != nil {
-			return nil, err
-		}
-	}
-
-	return res, nil
-}

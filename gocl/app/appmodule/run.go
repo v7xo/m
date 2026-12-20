@@ -88,9 +88,9 @@ func Run(ctx context.Context, log logext.Logger, mods ...Module) error {
 
 	select {
 	case <-ctx.Done():
-		log.Info(ctx).Msg("app modules run control: outter context signal received")
+		log.Info(ctx).Msg("app modules run control: outer context signal received")
 
-		finishSigCause = fmt.Errorf("%w; outter context signal received", finishSigBaseCause)
+		finishSigCause = fmt.Errorf("%w; outer context signal received", finishSigBaseCause)
 	case finishedArgs := <-modFinishedCh:
 		finishSigCause = fmt.Errorf("%w; unexpected stop of module '%s' caused other module(s) to stop too", finishSigBaseCause, finishedArgs.modName)
 

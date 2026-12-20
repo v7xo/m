@@ -186,7 +186,7 @@ func (f *Fixture) Make(t *testing.T, ctx context.Context, deps Dependencies) {
 	)
 
 	res.ReplBtrfsMake = filesystem_thelper.MakeV2(t, ctx, res.Services.BTRFSFileSystem, extcmd_model.BlockDeviceIDList{res.ReplCrypt.Open.Device}, false)
-	res.ReplMountTarget = osutil_thelper.MkdirTemp(t, "v7xo_*", osutil.RemoveAll|osutil.RemoveYes)
+	res.ReplMountTarget = osutil_thelper.MkdirTemp(t, "test_v7xo_stash_*", osutil.RemoveAll)
 
 	res.ReplCrypt.Open.DeviceCloser()
 
@@ -365,7 +365,7 @@ func (f *Fixture) VerifyReplication(t *testing.T, stagesReports report.StageRepo
 			noOriginItemSnapshots bool
 		)
 
-		for _, det := range stageReps[0].Details.ItemsOf[report.DetailReplication](func(y report.DetailReplication) bool { return y.OriginItem.Name == originItemName }) {
+		for _, det := range stageReps[0].Details.ItemsOf[report.DetailReplication](func(y report.DetailReplication) bool { return y.OriginItemVal.Name == originItemName }) {
 			require.False(t, det.Replication.IsZero(), "report detail not contains replication object attributes; origin item '%s'", originItemName)
 			require.False(t, det.OriginStorage.IsZero(), "report detail not contains origin storage object attributes; origin item '%s'", originItemName)
 			require.False(t, det.SnapshotStorage.IsZero(), "report detail not contains origin storage object attributes; origin item '%s'", originItemName)

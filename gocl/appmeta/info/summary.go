@@ -31,7 +31,7 @@ func CmdAppQualifiedName() string {
 }
 
 func AboutShort() string {
-	return stringsext.TruncateEnd(
+	return stringsext.LeftMax(
 		fmt.Sprintf(
 			"%s, v. %s",
 			placeholder.UnknownIfEmpty(buildinfo.Name),
@@ -79,7 +79,7 @@ func UserAgentLong() string {
 // It can be used as "UserAgent" in some scenario (Kafka client, HTTP client, storage connection, etc).
 // Max. len of returned string is [UserAgentAppNameMaxLen].
 func UserAgentShort() string {
-	return stringsext.TruncateEnd(
+	return stringsext.LeftMax(
 		fmt.Sprintf(
 			"%s, %s, v. %s",
 			placeholder.UnknownIfEmpty(buildinfo.Name),

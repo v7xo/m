@@ -23,6 +23,10 @@ func (o OptionFn) Clock(val clock.Clock) OptionFn {
 	return fopt.Chain(o, func(t *impl) { t.clock = val })
 }
 
+func (o OptionFn) Conf(val Conf) OptionFn {
+	return fopt.ChainErr(o, func(t *impl) error { return t.applyConf(val) })
+}
+
 func (o OptionFn) Runner[
 	T any,
 	I interface {

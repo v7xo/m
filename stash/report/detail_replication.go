@@ -18,25 +18,23 @@ type DetailReplicationCalculated struct {
 	ReceiverDiscoveredCount int `yaml:"receiver_discovered_count,omitempty" json:"receiver_discovered_count,omitempty"`
 }
 
-// nolint:tagalign
+// nolint:tagalign,tagliatelle
 type DetailReplication struct {
-	_ poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"replication"`
-
-	Err  *errs.TextError `yaml:"err,omitempty" json:"err,omitempty"`
-	Time time.Time       `yaml:"time,omitempty" json:"time,omitzero"`
-	Msg  string          `yaml:"msg,omitempty" json:"msg,omitempty"`
-
-	ReplicaContentFingerpringHex string                       `yaml:"replica_content_fingerpring_hex,omitempty" json:"replica_content_fingerpring_hex,omitempty"`
-	Calculated                   *DetailReplicationCalculated `yaml:"calculated,omitempty" json:"calculated,omitempty"`
-	ReplicationSeqNum            *int                         `yaml:"replication_seq_num,omitempty" json:"replication_seq_num,omitempty"`
-	OriginItem                   ObjectAttrs                  `yaml:"origin_item,omitempty" json:"origin_item,omitzero"`
-	OriginStorage                ObjectAttrs                  `yaml:"origin_storage,omitempty" json:"origin_storage,omitzero"`
-	Replica                      ObjectAttrs                  `yaml:"replica,omitempty" json:"replica,omitzero"`
-	ReplicaStorage               ObjectAttrs                  `yaml:"replica_storage,omitempty" json:"replica_storage,omitzero"`
-	Replication                  ObjectAttrs                  `yaml:"replication,omitempty" json:"replication,omitzero"`
-	Snapshot                     ObjectAttrs                  `yaml:"snapshot,omitempty" json:"snapshot,omitzero"`
-	SnapshotStorage              ObjectAttrs                  `yaml:"snapshot_storage,omitempty" json:"snapshot_storage,omitzero"`
-	TagsVal                      enum.Of[Tag]                 `yaml:"tags,omitempty" json:"tags,omitzero"` // nolint:tagliatelle
+	_                            poly.Name[polynamespace.ReportDetail, poly.AsTag] `polylocal:"replication"`
+	Time                         time.Time                                         `yaml:"time,omitempty" json:"time,omitzero"`
+	Calculated                   *DetailReplicationCalculated                      `yaml:"calculated,omitempty" json:"calculated,omitempty"`
+	Err                          *errs.TextError                                   `yaml:"err,omitempty" json:"err,omitempty"`
+	ReplicationSeqNum            *int                                              `yaml:"replication_seq_num,omitempty" json:"replication_seq_num,omitempty"`
+	Msg                          string                                            `yaml:"msg,omitempty" json:"msg,omitempty"`
+	ReplicaContentFingerpringHex string                                            `yaml:"replica_content_fingerpring_hex,omitempty" json:"replica_content_fingerpring_hex,omitempty"`
+	TagsVal                      enum.Of[Tag]                                      `yaml:"tags,omitempty" json:"tags,omitzero"`
+	OriginItemVal                ObjectAttrs                                       `yaml:"origin_item,omitempty" json:"origin_item,omitzero"`
+	OriginStorage                ObjectAttrs                                       `yaml:"origin_storage,omitempty" json:"origin_storage,omitzero"`
+	Replica                      ObjectAttrs                                       `yaml:"replica,omitempty" json:"replica,omitzero"`
+	ReplicaStorage               ObjectAttrs                                       `yaml:"replica_storage,omitempty" json:"replica_storage,omitzero"`
+	Replication                  ObjectAttrs                                       `yaml:"replication,omitempty" json:"replication,omitzero"`
+	Snapshot                     ObjectAttrs                                       `yaml:"snapshot,omitempty" json:"snapshot,omitzero"`
+	SnapshotStorage              ObjectAttrs                                       `yaml:"snapshot_storage,omitempty" json:"snapshot_storage,omitzero"`
 }
 
 var (
@@ -46,7 +44,7 @@ var (
 
 func (v DetailReplication) Error() error                { return v.Err }
 func (v DetailReplication) Message() string             { return v.Msg }
-func (v DetailReplication) OriginItemAttr() ObjectAttrs { return v.OriginItem }
+func (v DetailReplication) OriginItemAttr() ObjectAttrs { return v.OriginItemVal }
 func (v DetailReplication) Tags() Tag                   { return v.TagsVal.Val }
 func (v DetailReplication) Timestamp() time.Time        { return v.Time }
 
@@ -93,7 +91,7 @@ func (v DetailReplication) WithSnapshot(val ObjectAttrs) DetailReplication {
 }
 
 func (v DetailReplication) WithOriginItem(val ObjectAttrs) DetailReplication {
-	v.OriginItem = val
+	v.OriginItemVal = val
 
 	return v
 }
@@ -130,7 +128,7 @@ func NewDetailReplication(t time.Time, msg string, attrs context.Context) Detail
 
 	// nolint:errcheck
 	{
-		res.OriginItem.FromContext(attrs, attrname.OriginItem)
+		res.OriginItemVal.FromContext(attrs, attrname.OriginItem)
 		res.OriginStorage.FromContext(attrs, attrname.OriginStorage)
 		res.Replica.FromContext(attrs, attrname.Replica)
 		res.ReplicaStorage.FromContext(attrs, attrname.ReplicaStorage)

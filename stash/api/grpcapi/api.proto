@@ -65,10 +65,10 @@ service PlanService {
   // Echo request/response.
   rpc EchoV1(protobuf.EchoV1Request) returns (protobuf.EchoV1Response);
 
-  // Returns list of exported storages.
+  // Runs a plan.
   rpc Run(PlanRunRequest) returns (stream PlanRunEvent);
 
-  // Returns list of plans in brief form.
+  // Returns list of plans.
   rpc BriefList(PlanBriefListRequest) returns (PlanBriefListResponse);
 }
 
@@ -77,31 +77,61 @@ message PlanRunRequest {
   // Indicates whether to run in 'dry run' mode.
   //
   // Such mode assumes that no any write opeations on storage will be performed (no new snapshot, no snapshot/replica deletion, etc)
-  google.protobuf.BoolValue dry_run = 1;
+  bool dry_run = 1;
 
   // Indicates whether to acquire lock before run the plan.
-  google.protobuf.BoolValue not_acquire_lock = 2;
+  bool not_acquire_lock = 2;
+
+  // Indicates whether to report a progress.
+  bool progress = 3;
 
   // Name ID of plan to run.
-  string name_id = 3;
+  string name_id = 4;
 
   // Any text to be added to run report.
-  string comment = 4;
+  string comment = 5;
 
   // Special identifier of this run session.
   //
   // Identifier will be used as part of name of snapshot being created.
-  string run_id = 5;
+  string run_id = 6;
+
+  // Comma separated list of stages to run.
+  string stages = 7;
 
   // Version (e-tag) of plan (base64 format).
   //
   // If not specified then current version will be used.
-  // Used to ensure miss of changes in plan on start to run
-  bytes etag = 6;
+  // Used to ensure miss of changes in plan on start to run.
+  bytes etag = 8;
+
 }
 
-// Event describing the status of plan run process.
+// PlanRunEvent represents an event describing the progress of plan run process.
 message PlanRunEvent {
+  oneof event {
+    // Report detail.
+    PlanRunEventReportDetail detail = 1;
+
+    // Report.
+    PlanRunEventReport report = 2;
+  }
+}
+
+// PlanRunEventReportDetail represents an event describing a new report detail occurred during plan run.
+message PlanRunEventReportDetail {
+  oneof payload {
+    // YAML payload representing detail.
+    bytes yaml = 1;
+  }
+}
+
+// PlanRunEventReport represents an event describing a full report of plan run.
+message PlanRunEventReport {
+  oneof payload {
+    // YAML payload representing detail.
+    bytes yaml = 1;
+  }
 }
 
 // Request message to list plans in brief form.

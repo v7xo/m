@@ -90,7 +90,7 @@ func (v Of[T]) MarshalYAML() (_ any, err error) {
 
 	valTyp := reflect.TypeOf(v.Val)
 	if valTyp == nil {
-		return
+		return nil, nil
 	}
 
 	// nolint:tagliatelle

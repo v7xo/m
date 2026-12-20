@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"iter"
 	"maps"
 	"reflect"
 	"slices"
@@ -35,7 +36,10 @@ type Constraint interface {
 	~int8 | ~int16 | ~int32 | ~int64 | ~int
 }
 
-type Of[T Constraint] struct{ Val T }
+type Of[T Constraint] struct {
+	desc *descriptor[T]
+	Val  T
+}
 
 func (v Of[T]) IsZero() bool { return v.Val == T(0) }
 
@@ -44,6 +48,10 @@ func (v Of[T]) HasAllFlags(f T) bool { return v.Val&f == f }
 func (v Of[T]) HasAnyFlags(f T) bool { return f == 0 || v.Val&f != 0 }
 
 func (v Of[T]) Name() string {
+	if v.desc != nil {
+		return v.desc.name(v.Val)
+	}
+
 	typ := reflect.TypeFor[T]()
 
 	cacheMu.RLock()
@@ -73,10 +81,15 @@ func (v *Of[T]) UnmarshalYAML(n *yaml.Node) (err error) {
 	var name string
 
 	if err = n.Decode(&name); err != nil {
-		return
+		return err
 	}
 
-	v.Val, err = Parse[T](name)
+	val, desc, err := parse[T](name)
+	if err != nil {
+		return err
+	}
+
+	*v = Of[T]{Val: val, desc: desc}
 
 	return nil
 }
@@ -90,7 +103,12 @@ func (v *Of[T]) UnmarshalText(text []byte) (err error) {
 		}
 	}()
 
-	v.Val, err = Parse[T](string(text))
+	val, desc, err := parse[T](string(text))
+	if err != nil {
+		return err
+	}
+
+	*v = Of[T]{Val: val, desc: desc}
 
 	return nil
 }
@@ -104,66 +122,190 @@ func (v *Of[T]) UnmarshalJSON(b []byte) (err error) {
 		}
 	}()
 
-	var (
-		name string
-		val  T
-	)
+	var name string
 
 	if err = json.Unmarshal(b, &name); err != nil {
-		unmarshalType := &json.UnmarshalTypeError{}
+		invalidTypErr := &json.UnmarshalTypeError{}
+		if !errors.As(err, &invalidTypErr) {
+			return err
+		}
 
-		if !errors.As(err, &unmarshalType) {
+		var val T
+
+		if asNumErr := json.Unmarshal(b, &val); asNumErr != nil {
+			return err
+		}
+
+		*v = Of[T]{Val: val}
+
+		return nil
+	}
+
+	val, desc, parseErr := parse[T](name)
+	if parseErr == nil {
+		*v = Of[T]{Val: val, desc: desc}
+
+		return nil
+	}
+
+	return parseErr
+}
+
+type ListOf[T Constraint] []Of[T]
+
+func (v *ListOf[T]) FromValsNamesString(in string) (err error) {
+	defer func() {
+		if err != nil {
+			err = errs.JoinIfNot(
+				fmt.Errorf("failed to parse list of enum '%s' from string '%s'", typestring.TypeStringFor[T](), stringsext.TruncateDefault(in)),
+				errs.ErrBadArgs)
+		}
+	}()
+
+	if in == "" {
+		*v = nil
+
+		return nil
+	}
+
+	typ := reflect.TypeFor[T]()
+
+	cacheMu.RLock()
+
+	descAny, ok := cache[typ]
+
+	cacheMu.RUnlock()
+
+	if !ok {
+		return errs.ErrEnumNotRegistered
+	}
+
+	desc := descAny.(*descriptor[T]) // nolint:forcetypeassert
+
+	var cp ListOf[T]
+
+	switch {
+	case desc.flag:
+		val, valErr := desc.val(in)
+		if valErr != nil {
+			return valErr
+		}
+
+		cp = ListOf[T]{Of[T]{Val: val, desc: desc}}
+	default:
+		for n := range strings.SplitSeq(in, NameDelimString) {
+			val, valErr := desc.val(n)
+			if valErr != nil {
+				return valErr
+			}
+
+			cp = append(cp, Of[T]{Val: val, desc: desc})
+		}
+	}
+
+	*v = cp
+
+	return nil
+}
+
+func (v ListOf[T]) ValsNamesString() string {
+	if len(v) == 0 {
+		return ""
+	}
+
+	buf := &strings.Builder{}
+
+	for i := range v.vals() {
+		if i != 0 {
+			buf.WriteByte(NameDelim)
+		}
+
+		buf.WriteString(v[i].Name())
+	}
+
+	return buf.String()
+}
+
+func (v ListOf[T]) Vals() []T {
+	if v == nil {
+		return nil
+	}
+
+	res := make([]T, 0, 32) // nolint
+
+	for _, val := range v.vals() {
+		res = append(res, val.Val)
+	}
+
+	return res
+}
+
+func (v ListOf[T]) vals() iter.Seq2[int, Of[T]] {
+	return func(yield func(int, Of[T]) bool) {
+		if len(v) == 0 {
 			return
 		}
 
-		if errNum := json.Unmarshal(b, &val); errNum != nil {
-			return errNum
+		typ := reflect.TypeFor[T]()
+
+		cacheMu.RLock()
+
+		descAny, ok := cache[typ]
+
+		cacheMu.RUnlock()
+
+		if !ok {
+			panic(errs.ErrEnumNotRegistered)
 		}
 
-		return
-	} else if val, err = Parse[T](name); err != nil {
-		return
+		desc := descAny.(*descriptor[T]) // nolint:forcetypeassert
+		notYet := slices.Clone(desc.valsSorted)
+		br := false
+		yieldC := -1
+
+		if desc.flag {
+			for _, item := range v {
+				for j := 0; !br && j < len(notYet); {
+					if item.Val&notYet[j] == notYet[j] {
+						yieldC++
+
+						br = !yield(yieldC, Of[T]{Val: notYet[j], desc: desc})
+						notYet = slices.Delete(notYet, j, j+1)
+
+						continue
+					}
+
+					j++
+				}
+
+				if br || len(notYet) == 0 {
+					break
+				}
+			}
+
+			return
+		}
+
+		for i := 0; !br && len(notYet) != 0 && i < len(v); i++ {
+			if j, ok := slices.BinarySearch(notYet, v[i].Val); ok {
+				yieldC++
+
+				br = !yield(yieldC, Of[T]{Val: notYet[j], desc: desc})
+				notYet = slices.Delete(notYet, j, j+1)
+			}
+		}
 	}
-
-	v.Val = val
-
-	return nil
 }
 
 func String[T Constraint](val T) string { return Of[T]{Val: val}.String() }
 
 func StringSlice[E Constraint, S ~[]E](val S) string {
-	if val == nil {
-		return placeholder.Nil
-	} else if len(val) == 0 {
-		return placeholder.Empty
-	}
-
-	buf := make([]byte, 0, 128) // nolint:mnd,revive
-
-	buf = append(buf, '[')
-
-	buf = append(buf, "count: "...)
-	buf = append(buf, stringsext.FormatInt(len(val))...)
-
-	for i := range len(val) {
-		buf = append(buf, ", "...)
-
-		if i == 32 {
-			buf = append(buf, []byte(stringsext.TruncateElipsis)...)
-
-			break
-		}
-
-		buf = append(buf, String(val[i])...)
-	}
-
-	buf = append(buf, ']')
-
-	return string(buf)
+	return stringsext.StringerSliceConv(val, func(e E) stringsext.Iface { return Of[E]{Val: e} })
 }
 
 func Val[T Constraint](val T) Of[T] { return Of[T]{Val: val} }
+
+func Name[T Constraint](val T) string { return Of[T]{Val: val}.Name() }
 
 func Names[T Constraint]() stringsext.ListString {
 	typ := reflect.TypeFor[T]()
@@ -193,26 +335,10 @@ func Names[T Constraint]() stringsext.ListString {
 	return res
 }
 
-func Parse[T Constraint](s string) (_ T, err error) {
-	defer func() {
-		if err != nil {
-			err = errs.JoinIfNot(fmt.Errorf("failed to parse '%s' as a value of enum '%s'; %w", s, stringsext.TypeStringFor[T](), err), errs.ErrBadArgs)
-		}
-	}()
+func Parse[T Constraint](s string) (T, error) {
+	val, _, err := parse[T](s)
 
-	typ := reflect.TypeFor[T]()
-
-	cacheMu.RLock()
-
-	desc, ok := cache[typ]
-
-	cacheMu.RUnlock()
-
-	if !ok {
-		return 0, errs.ErrEnumNotRegistered
-	}
-
-	return desc.(*descriptor[T]).val(s) // nolint:forcetypeassert
+	return val, err
 }
 
 func ParseFallback[T Constraint](val string, fallback T) (T, error) {
@@ -256,7 +382,7 @@ func register[T Constraint](names map[T]string, flag bool) (err error) {
 	valToName := maps.Clone(names)
 
 	if len(valToName) == 0 {
-		return fmt.Errorf("%w; enum names not specified or empty", errs.ErrBadArgs)
+		return fmt.Errorf("%w; enum names map is empty or nil", errs.ErrBadArgs)
 	}
 
 	cacheMu.RLock()
@@ -277,8 +403,8 @@ func register[T Constraint](names map[T]string, flag bool) (err error) {
 			return fmt.Errorf("%w; name '%s' contain '%s', it is not allowed for flag enum", errs.ErrBadArgs, name, string(NameDelim))
 		}
 
-		if otherVal, otherValExists := nameToVal[name]; otherValExists {
-			return fmt.Errorf("%w; name '%s' is not unique, same name used for both values '%d' and '%d' at least", errs.ErrBadArgs, name, otherVal, val)
+		if oVal, oValExists := nameToVal[name]; oValExists {
+			return fmt.Errorf("%w; name '%s' is not unique, same name used for both values '%d' and '%d' at least", errs.ErrBadArgs, name, oVal, val)
 		}
 
 		nameToVal[name] = val
@@ -309,6 +435,31 @@ func register[T Constraint](names map[T]string, flag bool) (err error) {
 	return
 }
 
+func parse[T Constraint](s string) (_ T, _ *descriptor[T], err error) {
+	defer func() {
+		if err != nil {
+			err = errs.JoinIfNot(fmt.Errorf("failed to parse '%s' as a value of enum '%s'; %w", stringsext.TruncateDefault(s), stringsext.TypeStringFor[T](), err), errs.ErrBadArgs)
+		}
+	}()
+
+	typ := reflect.TypeFor[T]()
+
+	cacheMu.RLock()
+
+	descAny, ok := cache[typ]
+
+	cacheMu.RUnlock()
+
+	if !ok {
+		return 0, nil, errs.ErrEnumNotRegistered
+	}
+
+	desc := descAny.(*descriptor[T]) // nolint:forcetypeassert
+	val, err := desc.val(s)
+
+	return val, desc, err
+}
+
 type descriptor[T Constraint] struct {
 	valToName  map[T]string
 	nameToVal  map[string]T
@@ -327,7 +478,7 @@ func (d *descriptor[T]) name(val T) string {
 		return placeholder.UnknownEnumInt(val)
 	}
 
-	buf := make([]byte, 0, 64)
+	buf := make([]byte, 0, 128) // nolint
 	c := 0
 
 	for _, nameVal := range d.valsSorted {
@@ -391,73 +542,8 @@ func (d *descriptor[T]) val(s string) (T, error) {
 	return res, nil
 }
 
-type ListOf[T Constraint] []Of[T]
-
-func (v *ListOf[T]) FromString(val string) (err error) {
-	defer func() {
-		if err != nil {
-			err = errs.JoinIfNot(
-				fmt.Errorf("failed to parse list of enum '%s' from string '%s'", typestring.TypeStringFor[T](), stringsext.TruncateDefault(val)),
-				errs.ErrBadArgs)
-		}
-	}()
-
-	typ := reflect.TypeFor[T]()
-
-	cacheMu.RLock()
-
-	descAny, ok := cache[typ]
-
-	cacheMu.RUnlock()
-
-	if !ok {
-		return errs.ErrEnumNotRegistered
-	}
-
-	desc := descAny.(*descriptor[T]) // nolint:forcetypeassert
-
-	var cp ListOf[T]
-
-	switch {
-	case desc.flag:
-		val, valErr := desc.val(val)
-		if valErr != nil {
-			return valErr
-		}
-
-		cp = ListOf[T]{Of[T]{Val: val}}
-	default:
-		for n := range strings.SplitSeq(val, NameDelimString) {
-			val, valErr := desc.val(n)
-			if valErr != nil {
-				return valErr
-			}
-
-			cp = append(cp, Of[T]{Val: val})
-		}
-	}
-
-	*v = cp
-
-	return nil
-}
-
-func (v ListOf[T]) Vals() []T {
-	if v == nil {
-		return nil
-	}
-
-	res := make([]T, len(v))
-
-	for i := range len(v) {
-		res[i] = v[i].Val
-	}
-
-	return res
-}
-
 func ParseList[T Constraint](val string) (res ListOf[T], err error) {
-	err = res.FromString(val)
+	err = res.FromValsNamesString(val)
 
 	return
 }
